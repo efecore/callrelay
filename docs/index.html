@@ -40,7 +40,7 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; overflow-x: hidden; }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
@@ -49,6 +49,7 @@
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
       padding-bottom: env(safe-area-inset-bottom);
+      overflow-x: hidden;
     }
 
     .nav {
@@ -77,9 +78,10 @@
       letter-spacing: -0.015em;
       display: flex;
       align-items: center;
-      gap: 8px;
       text-decoration: none;
       color: var(--text);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .brand-dot {
@@ -87,12 +89,18 @@
       height: 10px;
       border-radius: 50%;
       background: var(--accent);
+      margin-right: 8px;
+      flex-shrink: 0;
     }
 
     .nav-actions {
       display: flex;
       align-items: center;
-      gap: 14px;
+      flex-shrink: 0;
+    }
+
+    .nav-actions > * + * {
+      margin-left: 14px;
     }
 
     .nav-link {
@@ -100,12 +108,14 @@
       color: var(--text-secondary);
       text-decoration: none;
       transition: color 140ms ease;
+      white-space: nowrap;
     }
 
     .nav-link:hover { color: var(--text); }
 
     .lang-toggle {
       appearance: none;
+      -webkit-appearance: none;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
@@ -114,6 +124,8 @@
       padding: 6px 12px;
       border-radius: 999px;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
       transition: transform 100ms ease-out;
     }
 
@@ -141,7 +153,7 @@
 
     h1 {
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
-      font-size: clamp(2.35rem, 6vw, 3.85rem);
+      font-size: clamp(2rem, 7vw, 3.6rem);
       font-weight: 700;
       line-height: 1.06;
       letter-spacing: -0.028em;
@@ -159,9 +171,13 @@
 
     .cta-row {
       display: flex;
-      gap: 12px;
       justify-content: center;
       flex-wrap: wrap;
+      margin: -6px;
+    }
+
+    .cta-row .btn {
+      margin: 6px;
     }
 
     .btn {
@@ -186,6 +202,7 @@
     .metrics {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
+      grid-gap: 14px;
       gap: 14px;
       margin: 18px 0 56px;
     }
@@ -232,6 +249,7 @@
     .steps-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
+      grid-gap: 16px;
       gap: 16px;
     }
 
@@ -243,7 +261,10 @@
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
-      gap: 10px;
+    }
+
+    .step-box > * + * {
+      margin-top: 10px;
     }
 
     .step-num {
@@ -284,12 +305,14 @@
     .grid-2 {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
+      grid-gap: 16px;
       gap: 16px;
     }
 
     .grid-trust {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
+      grid-gap: 16px;
       gap: 16px;
     }
 
@@ -319,9 +342,12 @@
     .faq-list {
       display: flex;
       flex-direction: column;
-      gap: 10px;
       max-width: 760px;
       margin: 0 auto;
+    }
+
+    .faq-list details + details {
+      margin-top: 10px;
     }
 
     details {
@@ -373,9 +399,19 @@
     footer a { color: var(--accent); text-decoration: none; }
 
     @media (max-width: 720px) {
+      .nav-link { display: none; }
+      .nav-actions > * + * { margin-left: 0; }
       .metrics { grid-template-columns: repeat(2, 1fr); }
       .steps-grid, .grid-2, .grid-trust { grid-template-columns: 1fr; }
-      .hero { padding: 52px 0 32px; }
+      .hero { padding: 48px 0 32px; }
+    }
+
+    @media (max-width: 520px) {
+      .nav-inner { padding: 0 16px; }
+      .container { padding: 0 16px; }
+      .cta-row { flex-direction: column; align-items: center; margin: 0; }
+      .cta-row .btn { width: 100%; max-width: 300px; margin: 0; }
+      .cta-row .btn + .btn { margin-top: 10px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
