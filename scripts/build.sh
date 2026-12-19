@@ -8,7 +8,7 @@ DIST="$ROOT/dist"
 PKG="$BUILD/pkg"
 DEB="$BUILD/deb"
 APP="$PKG/Applications/CallRelaySleep.app"
-VERSION="${VERSION:-1.0.0}"
+VERSION="${VERSION:-1.0.1}"
 DEB_NAME="CallRelay_${VERSION}_iphoneos-arm.deb"
 
 SDK_URL="https://github.com/theos/sdks/releases/download/master-146e41f/iPhoneOS12.4.sdk.tar.xz"
@@ -224,7 +224,7 @@ Name: CallRelay
 Version: ${VERSION}
 Architecture: iphoneos-arm
 Depends: mobilesubstrate | com.ex.substitute | org.coolstar.libhooker, preferenceloader
-Description: Ultra-light iOS 12 incoming call relay to ntfy with Apple-HIG setup wizard, Zero-RAM/Zero-NAND design, and Deep Sleep toggle
+Description: Ultra-light iOS 12 incoming call relay to ntfy (CallRelay / AramaBildir) with Apple-HIG setup wizard, Zero-RAM/Zero-NAND design, and Deep Sleep toggle
 Maintainer: CallRelay Contributors
 Author: CallRelay Contributors
 Section: Tweaks

@@ -10,7 +10,7 @@ static NSString *const kPrefsPath  = @"/var/mobile/Library/Preferences/com.callr
 static NSString *const kStatusPath = @"/var/mobile/Library/Preferences/com.callrelay.tweak.status.plist";
 static NSString *const kLogPath    = @"/var/mobile/Library/Preferences/com.callrelay.tweak.log";
 static NSString *const kTopicPath  = @"/var/mobile/Library/Preferences/com.callrelay.topic.txt";
-static NSString *const kVersion    = @"1.0.0";
+static NSString *const kVersion    = @"1.0.1";
 
 static NSMutableSet *gSentCalls = nil;
 static NSObject *gSentLock = nil;
@@ -403,7 +403,7 @@ static void onTestNotification(CFNotificationCenterRef center, void *observer, C
     appendLog(@"TEST triggered from Settings");
     NSString *devName = resolveDeviceName();
     NSString *title = [NSString stringWithFormat:@"%@ Test", devName];
-    NSString *body = CRLoc(@"Test notification from CallRelay Settings!", @"CallRelay Ayarlar ekranindan test bildirimi!");
+    NSString *body = CRLoc(@"Test notification from CallRelay Settings!", @"AramaBildir Ayarlar ekranindan test bildirimi!");
     sendNotification(title, body, [NSDate date], 0, YES);
 }
 

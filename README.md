@@ -1,71 +1,68 @@
-# CallRelay
+# CallRelay *(Turkish name: AramaBildir)*
 
-[![Platform](https://img.shields.io/badge/platform-iOS%2012%20(arm64)-0071e3.svg)](#installation)
+[![Platform](https://img.shields.io/badge/platform-iOS%2012%20(arm64)-0071e3.svg)](#super-easy-setup-2-minutes)
 [![License](https://img.shields.io/badge/license-MIT-22a853.svg)](LICENSE)
-[![Build](https://img.shields.io/badge/compiler--Oz%20--Wall%20--Werror-555555.svg)](#building-from-source)
+[![Release](https://img.shields.io/badge/release-v1.0.1-0a84ff.svg)](https://github.com/MineMover/CallRelay/releases/latest)
 
-[Türkçe Dokümantasyon](README.tr.md) · [Interactive Setup Guide (GitHub Pages)](docs/index.html)
+[Türkçe Rehber (AramaBildir)](README.tr.md) · [Interactive Web Guide (EN)](https://minemover.github.io/CallRelay/?lang=en) · [Web Rehberi (TR)](https://minemover.github.io/CallRelay/?lang=tr) · [Forum Launch Posts](docs/FORUM_POSTS.md)
 
-An ultra-lightweight, privacy-first **iOS 12 jailbreak tweak** that relays incoming cellular, FaceTime, and CallKit calls (caller name + phone number) to any **ntfy** HTTPS endpoint in real time — engineered for 1 GB RAM devices with **zero idle RAM**, **Zero-NAND flash writes by default**, an **Apple-HIG 3-Step Setup Wizard** (with offline QR code pairing), and a one-tap **Deep Sleep** Home Screen toggle for devices with broken power buttons.
+**When your old iPhone rings, your main phone knows immediately.**
 
-## Features
+CallRelay is an ultra-lightweight, open-source **iOS 12 jailbreak tweak** that forwards incoming caller name & phone number to any **ntfy** HTTPS channel — engineered for 1 GB RAM devices with **0 KB idle network RAM**, **Zero-NAND privacy by default**, an **Apple-HIG 3-Step Setup Wizard** (with offline QR code), and a one-tap **Deep Sleep** Home Screen toggle for broken power buttons.
 
-- **Apple-HIG 3-Step Setup Wizard (`Settings > CallRelay > Setup Wizard`):**
-  1. Generate a 128-bit random `https://ntfy.sh/callrelay-...` topic (`arc4random_buf`, `chmod 0600`), enter a custom HTTPS URL, or add an optional `Bearer` token.
-  2. Pair your primary device using an **offline, locally rendered QR code** (`CoreImage` `CIQRCodeGenerator`) or one-tap copy.
-  3. Run a live end-to-end test through `SpringBoard` with latency display (`HTTP 200 (ms)`) and haptic feedback.
-- **Zero Idle RAM:** No persistent `NSURLSession`, `URLCache`, `HTTPCookieStorage`, or `URLCredentialStorage` stays in `SpringBoard` between calls. Every session is created ephemerally and released via `finishTasksAndInvalidate`.
-- **Zero-NAND Privacy Mode (Default):** Detailed logging and caller history are **disabled by default** (`debugLog = NO`). Dedup keys auto-purge from memory 30 seconds after the last call.
-- **Deep Sleep Home Screen Toggle (`/Applications/CallRelaySleep.app`):**
-  - One-tap Home Screen icon enables Airplane Mode + Low Power Mode, disables Wi-Fi/Bluetooth/CallRelay, locks the screen without the hardware power button (`_simulateLockButtonPress` → `SBSLockDevice` fallback), and exits (`exit(0)`) leaving **0 KB in RAM**.
-  - Tapping it again restores **Normal Mode**.
-- **Automatic Bilingual UI (EN / TR):** Switches automatically between English and Turkish based on iOS system language.
+---
+
+## Super Easy Setup (2 Minutes — No Terminal!)
+
+1. **What you need:**
+   - Your old jailbroken **iOS 12** iPhone (with Sileo or Zebra).
+   - Your main phone (iPhone or Android) with the free **ntfy** app installed. *(No account needed.)*
+2. **Install the package:**
+   - Download `CallRelay_1.0.1_iphoneos-arm.deb` from [GitHub Releases](https://github.com/MineMover/CallRelay/releases/latest).
+   - Send it to your old iPhone (AirDrop is easiest). Tap it → open in **Sileo** → **Install** → **Restart SpringBoard**.
+3. **Run the Setup Wizard:**
+   - Open **Settings → CallRelay → Setup Wizard (QR & Test)**.
+   - Tap **Generate 128-bit Topic**, then tap **Continue**. A private QR code appears.
+4. **Pair & Test:**
+   - Open **ntfy** on your main phone → tap **`+`** → paste the copied link (or scan the QR code).
+   - Back on the old iPhone, tap **Send Test Notification**. If your main phone buzzes, you're done!
+
+> **Tip (Broken Power Button):** A moon icon named **Deep Sleep** is added to your Home Screen. Tap it to enable Airplane Mode + Low Power Mode, disable Wi-Fi/BT/CallRelay, lock the screen, and exit immediately (**0 KB RAM**). Tap again to restore Normal Mode.
+
+---
+
+## Why It's Safe & Fast
+
+- **Zero Idle RAM:** No persistent `NSURLSession` or caches stay in `SpringBoard`. Every session is ephemeral and torn down immediately via `finishTasksAndInvalidate`.
+- **Zero-NAND Default:** Logging and caller history are **OFF** by default (`debugLog = NO`). Dedup keys auto-purge from RAM 30 seconds after the last ring.
+- **Fail-Closed & HTTPS-Only:** No hardcoded public channel exists. iOS 12 natively trusts `ISRG Root X1`, so full TLS verification stays enabled.
+- **Strict Permissions:** Topic, preferences, optional Bearer token, and optional logs are saved with `chmod 0600`. See [SECURITY.md](SECURITY.md).
+- **Automatic Bilingual UI:** Displays **CallRelay** in English and **AramaBildir** in Turkish automatically based on device language.
 
 ## Architecture
 
-| Component | Path / Target | Purpose |
+| File | Install Path | Role |
 |---|---|---|
-| `src/CallRelayTweak.m` | `/Library/MobileSubstrate/DynamicLibraries/CallRelay.dylib` (`com.apple.springboard`) | Call listener, `0.20s` Contacts wait, on-demand HTTPS relay, Deep Sleep & screen lock |
-| `src/CallRelayPrefs.m` | `/Library/PreferenceBundles/CallRelayPrefs.bundle` | `Settings > CallRelay` UI, 3-Step Setup Wizard (QR + Test), topic/token manager, monospace log viewer |
-| `src/CallRelaySleep.m` | `/Applications/CallRelaySleep.app` (`UIApplicationExitsOnSuspend = true`) | Zero-RAM Home Screen toggle for Deep Sleep / Normal Mode |
-| `docs/index.html` | GitHub Pages | Self-contained Apple-design showcase & interactive setup guide (EN/TR) |
-
-## Installation
-
-1. Download or build `dist/CallRelay_1.0.0_iphoneos-arm.deb` (verify SHA256 using the `.sha256` file).
-2. Transfer to your jailbroken iOS 12 device and install via **Sileo**, **Zebra**, or `dpkg -i`.
-3. Respring (`sbreload`).
-4. Open **Settings > CallRelay > Setup Wizard (QR & Test)**.
-
-## Security & Privacy
-
-See [SECURITY.md](SECURITY.md) for the threat model, Zero-NAND hygiene, `chmod 0600` file permissions, and responsible disclosure guidelines.
-
-- **Fail-Closed:** No hardcoded fallback topic exists.
-- **HTTPS Only:** Plain `http://` URLs are rejected. iOS 12 natively includes **ISRG Root X1**, so TLS verification remains fully enabled.
-- **Optional Bearer Token:** Supports authenticated self-hosted or protected `ntfy` topics.
+| `src/CallRelayTweak.m` | `/Library/MobileSubstrate/DynamicLibraries/CallRelay.dylib` (`com.apple.springboard`) | Call listener (`0.20s` Contacts wait), ephemeral HTTPS relay, Deep Sleep & screen lock |
+| `src/CallRelayPrefs.m` | `/Library/PreferenceBundles/CallRelayPrefs.bundle` | `Settings > CallRelay` UI, 3-Step Setup Wizard (offline QR + live test), log viewer |
+| `src/CallRelaySleep.m` | `/Applications/CallRelaySleep.app` | Zero-RAM Home Screen toggle (`UIApplicationExitsOnSuspend = true`) |
+| `docs/index.html` | GitHub Pages | Apple-design landing & beginner guide (`?lang=en` / `?lang=tr`) |
 
 ## Building from Source (macOS)
 
-Requires Xcode Command Line Tools (`clang`, `codesign`, `tar`, `ar`, `shasum`) and `python3`.
+Requires Xcode Command Line Tools (`clang`, `codesign`, `tar`, `ar`, `shasum`) and `python3`:
 
 ```bash
 chmod +x scripts/build.sh
 ./scripts/build.sh
 ```
 
-The script fetches the pinned iOS 12.4 SDK (`theos/sdks` `master-146e41f`), compiles all three `arm64` binaries with `-Oz -Wall -Werror`, generates `Icon@2x.png` (120×120 PNG), and builds a legacy-`dpkg`-compatible `.deb` (GNU tar format, `0:0 root:wheel`, `ar -rcS` without `__.SYMDEF`) plus SHA256 checksum in `dist/`.
+Output: `dist/CallRelay_1.0.1_iphoneos-arm.deb` and `.sha256` (compiled with `-Oz -Wall -Werror`, pinned iOS 12.4 SDK, GNU tar `0:0`, `ar -rcS`).
 
 ## Troubleshooting
 
-- **`Inactive (Respring required)`:** Run `sbreload`. If your jailbreak's AMFI/CoreTrust rejects ad-hoc `codesign`, sign on-device with `ldid -S`:
-  ```sh
-  ldid -S /Library/MobileSubstrate/DynamicLibraries/CallRelay.dylib
-  ldid -S /Library/PreferenceBundles/CallRelayPrefs.bundle/CallRelayPrefs
-  ldid -S /Applications/CallRelaySleep.app/CallRelaySleep
-  sbreload
-  ```
-- **No cellular alert while ringing:** Enable **Settings > Cellular > Cellular Data Options > Enable LTE > Voice & Data** (VoLTE).
+- **`Inactive (Respring required)`:** Run `sbreload`. If AMFI/CoreTrust rejects ad-hoc `codesign`, run `ldid -S` on-device on the 3 binaries and `sbreload`.
+- **No cellular alert while ringing:** Enable **Settings → Cellular → Cellular Data Options → Enable LTE → Voice & Data** (VoLTE).
 
 ## License
 

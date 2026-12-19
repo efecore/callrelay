@@ -3,18 +3,19 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>CallRelay — Ultra-Light iOS 12 Call Relay</title>
+  <title>CallRelay — Incoming Call Alerts for iOS 12</title>
   <style>
     :root {
       --bg: #f5f5f7;
       --surface: #ffffff;
-      --surface-elevated: rgba(255, 255, 255, 0.72);
+      --surface-elevated: rgba(255, 255, 255, 0.78);
       --text: #1d1d1f;
       --text-secondary: #6e6e73;
       --border: rgba(0, 0, 0, 0.08);
       --accent: #0071e3;
       --accent-hover: #0077ed;
-      --green: #22a853;
+      --green: #1d9a4a;
+      --green-bg: rgba(29, 154, 74, 0.12);
       --shadow: 0 12px 32px rgba(0, 0, 0, 0.06);
       --radius: 20px;
       --code-bg: #1c1c1e;
@@ -25,19 +26,20 @@
       :root {
         --bg: #000000;
         --surface: #1c1c1e;
-        --surface-elevated: rgba(28, 28, 30, 0.72);
+        --surface-elevated: rgba(28, 28, 30, 0.78);
         --text: #f5f5f7;
         --text-secondary: #a1a1a6;
         --border: rgba(255, 255, 255, 0.12);
         --accent: #0a84ff;
         --accent-hover: #409cff;
+        --green: #30d158;
+        --green-bg: rgba(48, 209, 88, 0.16);
         --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
         --code-bg: #111113;
       }
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
     html { scroll-behavior: smooth; }
 
     body {
@@ -63,7 +65,7 @@
       max-width: 980px;
       margin: 0 auto;
       padding: 0 22px;
-      height: 52px;
+      height: 54px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -71,7 +73,7 @@
 
     .brand {
       font-size: 16px;
-      font-weight: 600;
+      font-weight: 650;
       letter-spacing: -0.015em;
       display: flex;
       align-items: center;
@@ -109,13 +111,13 @@
       color: var(--text);
       font-size: 12px;
       font-weight: 600;
-      padding: 5px 11px;
+      padding: 6px 12px;
       border-radius: 999px;
       cursor: pointer;
-      transition: transform 100ms ease-out, background 140ms ease;
+      transition: transform 100ms ease-out;
     }
 
-    .lang-toggle:active { transform: scale(0.97); }
+    .lang-toggle:active { transform: scale(0.96); }
 
     .container {
       max-width: 980px;
@@ -124,12 +126,12 @@
     }
 
     .hero {
-      padding: 84px 0 56px;
+      padding: 78px 0 48px;
       text-align: center;
     }
 
     .eyebrow {
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       letter-spacing: 0.04em;
       text-transform: uppercase;
@@ -139,20 +141,20 @@
 
     h1 {
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
-      font-size: clamp(2.4rem, 6vw, 4rem);
+      font-size: clamp(2.35rem, 6vw, 3.85rem);
       font-weight: 700;
-      line-height: 1.05;
-      letter-spacing: -0.025em;
-      max-width: 780px;
-      margin: 0 auto 20px;
+      line-height: 1.06;
+      letter-spacing: -0.028em;
+      max-width: 800px;
+      margin: 0 auto 18px;
     }
 
     .hero-sub {
-      font-size: clamp(1.05rem, 2.2vw, 1.3rem);
+      font-size: clamp(1.05rem, 2.2vw, 1.25rem);
       color: var(--text-secondary);
-      max-width: 640px;
-      margin: 0 auto 34px;
-      line-height: 1.45;
+      max-width: 650px;
+      margin: 0 auto 30px;
+      line-height: 1.48;
     }
 
     .cta-row {
@@ -166,63 +168,50 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 13px 26px;
+      padding: 13px 24px;
       border-radius: 999px;
       font-size: 15px;
       font-weight: 600;
       text-decoration: none;
       border: none;
       cursor: pointer;
-      transition: transform 100ms ease-out, background 150ms ease, opacity 150ms ease;
+      transition: transform 100ms ease-out, background 150ms ease;
     }
 
     .btn:active { transform: scale(0.97); }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #fff;
-    }
-
+    .btn-primary { background: var(--accent); color: #fff; }
     .btn-primary:hover { background: var(--accent-hover); }
-
-    .btn-secondary {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
+    .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
 
     .metrics {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 16px;
-      margin: 24px 0 64px;
+      gap: 14px;
+      margin: 18px 0 56px;
     }
 
     .metric-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 24px 20px;
+      padding: 22px 16px;
       text-align: center;
       box-shadow: var(--shadow);
     }
 
     .metric-val {
-      font-size: 28px;
+      font-size: 26px;
       font-weight: 700;
       letter-spacing: -0.02em;
-      color: var(--text);
       margin-bottom: 4px;
     }
 
     .metric-label {
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--text-secondary);
     }
 
-    .section {
-      padding: 44px 0;
-    }
+    .section { padding: 40px 0; }
 
     .section-title {
       font-size: clamp(1.7rem, 3.5vw, 2.3rem);
@@ -235,124 +224,137 @@
     .section-sub {
       text-align: center;
       color: var(--text-secondary);
-      max-width: 560px;
-      margin: 0 auto 32px;
+      max-width: 580px;
+      margin: 0 auto 28px;
       font-size: 15.5px;
     }
 
-    .segmented {
-      display: flex;
-      background: rgba(118, 118, 128, 0.14);
-      padding: 4px;
-      border-radius: 12px;
-      max-width: 480px;
-      margin: 0 auto 24px;
-    }
-
-    .seg-btn {
-      flex: 1;
-      border: none;
-      background: transparent;
-      color: var(--text-secondary);
-      font-size: 13.5px;
-      font-weight: 600;
-      padding: 9px 10px;
-      border-radius: 9px;
-      cursor: pointer;
-      transition: background 180ms ease, color 180ms ease, transform 100ms ease-out;
-    }
-
-    .seg-btn:active { transform: scale(0.97); }
-
-    .seg-btn.active {
-      background: var(--surface);
-      color: var(--text);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    }
-
-    .step-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 32px;
-      box-shadow: var(--shadow);
-      max-width: 740px;
-      margin: 0 auto;
-    }
-
-    .step-kicker {
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      color: var(--accent);
-      margin-bottom: 6px;
-    }
-
-    .step-card h3 {
-      font-size: 22px;
-      font-weight: 700;
-      letter-spacing: -0.015em;
-      margin-bottom: 10px;
-    }
-
-    .step-card p {
-      color: var(--text-secondary);
-      font-size: 15px;
-      margin-bottom: 16px;
-    }
-
-    pre {
-      background: var(--code-bg);
-      color: var(--code-text);
-      border-radius: 12px;
-      padding: 14px 16px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12.5px;
-      overflow-x: auto;
-      line-height: 1.55;
-    }
-
-    .grid-2 {
+    .steps-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 18px;
+      gap: 16px;
     }
 
-    .feature-card {
+    .step-box {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 26px;
       box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
-    .feature-card h3 {
-      font-size: 17px;
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .step-box h3 {
+      font-size: 18px;
       font-weight: 650;
-      letter-spacing: -0.01em;
-      margin-bottom: 8px;
+      letter-spacing: -0.015em;
     }
 
-    .feature-card p {
+    .step-box p {
+      font-size: 14.5px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .step-tip {
+      font-size: 13px;
+      color: var(--green);
+      background: var(--green-bg);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-weight: 500;
+      margin-top: auto;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h3 {
+      font-size: 16.5px;
+      font-weight: 650;
+      margin-bottom: 6px;
+    }
+
+    .card p {
       font-size: 14.5px;
       color: var(--text-secondary);
     }
 
-    .badge-ok {
-      display: inline-block;
-      font-size: 12px;
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    details {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    summary {
+      font-size: 15.5px;
       font-weight: 600;
-      color: var(--green);
-      background: rgba(34, 168, 83, 0.12);
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-bottom: 10px;
+      cursor: pointer;
+      list-style: none;
+    }
+
+    summary::-webkit-details-marker { display: none; }
+
+    details p {
+      margin-top: 10px;
+      font-size: 14.5px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    pre {
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: 14px;
+      padding: 16px 18px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      overflow-x: auto;
+      line-height: 1.6;
+      max-width: 760px;
+      margin: 0 auto;
     }
 
     footer {
       border-top: 1px solid var(--border);
       margin-top: 56px;
-      padding: 28px 0 40px;
+      padding: 28px 0 42px;
       text-align: center;
       font-size: 13px;
       color: var(--text-secondary);
@@ -362,9 +364,8 @@
 
     @media (max-width: 720px) {
       .metrics { grid-template-columns: repeat(2, 1fr); }
-      .grid-2 { grid-template-columns: 1fr; }
-      .hero { padding: 56px 0 36px; }
-      .step-card { padding: 24px 20px; }
+      .steps-grid, .grid-2 { grid-template-columns: 1fr; }
+      .hero { padding: 52px 0 32px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -379,287 +380,274 @@
 <body>
   <header class="nav">
     <div class="nav-inner">
-      <a class="brand" href="#top"><span class="brand-dot"></span>CallRelay</a>
+      <a class="brand" href="#top"><span class="brand-dot"></span><span id="navBrand">CallRelay</span></a>
       <div class="nav-actions">
-        <a class="nav-link" href="#setup" data-i18n="navSetup">Setup</a>
-        <a class="nav-link" href="#features" data-i18n="navFeatures">Architecture</a>
-        <a class="nav-link" href="#security" data-i18n="navSecurity">Security</a>
-        <button class="lang-toggle" id="langBtn" type="button">TR</button>
+        <a class="nav-link" href="#setup" data-i18n="navSetup">Easy Setup</a>
+        <a class="nav-link" href="#features" data-i18n="navFeatures">Why Light</a>
+        <a class="nav-link" href="#faq" data-i18n="navFaq">FAQ</a>
+        <a class="nav-link" href="https://github.com/MineMover/CallRelay" target="_blank" rel="noopener">GitHub</a>
+        <button class="lang-toggle" id="langBtn" type="button">TR · AramaBildir</button>
       </div>
     </div>
   </header>
 
   <main id="top" class="container">
     <section class="hero">
-      <div class="eyebrow" data-i18n="eyebrow">Open Source · iOS 12 · MIT License</div>
-      <h1 data-i18n="heroTitle">Every incoming call, relayed in milliseconds.</h1>
+      <div class="eyebrow" data-i18n="eyebrow">Open Source · iOS 12 · Free &amp; MIT</div>
+      <h1 data-i18n="heroTitle">When your old iPhone rings, your new phone knows.</h1>
       <p class="hero-sub" data-i18n="heroSub">
-        An ultra-lightweight iOS 12 tweak that forwards caller name &amp; number to any HTTPS ntfy endpoint — with zero idle RAM, Zero-NAND privacy by default, and a one-tap Deep Sleep Home Screen toggle.
+        CallRelay forwards incoming caller name and phone number from a jailbroken iOS 12 device to your main phone (iPhone or Android) in milliseconds — zero idle RAM, no coding needed, and a one-tap Deep Sleep button.
       </p>
       <div class="cta-row">
-        <a class="btn btn-primary" href="#setup" data-i18n="ctaStart">Quick Setup Guide</a>
-        <a class="btn btn-secondary" href="#build" data-i18n="ctaBuild">Build from Source</a>
+        <a class="btn btn-primary" href="https://github.com/MineMover/CallRelay/releases/latest" target="_blank" rel="noopener" data-i18n="ctaDownload">Download v1.0.1 (.deb)</a>
+        <a class="btn btn-secondary" href="#setup" data-i18n="ctaGuide">2-Minute Setup Guide</a>
       </div>
     </section>
 
-    <section class="metrics" aria-label="Architecture metrics">
+    <section class="metrics" aria-label="Performance metrics">
       <div class="metric-card">
         <div class="metric-val">0 KB</div>
-        <div class="metric-label" data-i18n="mRam">Idle NSURLSession RAM</div>
+        <div class="metric-label" data-i18n="mRam">Idle Network RAM</div>
       </div>
       <div class="metric-card">
         <div class="metric-val">0 B</div>
-        <div class="metric-label" data-i18n="mNand">Flash Writes (Default)</div>
+        <div class="metric-label" data-i18n="mNand">Saved to Disk (Default)</div>
       </div>
       <div class="metric-card">
         <div class="metric-val">128-bit</div>
-        <div class="metric-label" data-i18n="mEntropy">CSPRNG Topic Entropy</div>
+        <div class="metric-label" data-i18n="mEntropy">Private Random Channel</div>
       </div>
       <div class="metric-card">
-        <div class="metric-val">200 ms</div>
-        <div class="metric-label" data-i18n="mContacts">Contacts Resolve Wait</div>
+        <div class="metric-val">~2 min</div>
+        <div class="metric-label" data-i18n="mTime">No-Terminal Setup</div>
       </div>
     </section>
 
     <section id="setup" class="section">
-      <h2 class="section-title" data-i18n="setupTitle">Ready in three steps.</h2>
-      <p class="section-sub" data-i18n="setupSub">Includes a native Apple-HIG Setup Wizard with offline QR code pairing and live SpringBoard test verification.</p>
+      <h2 class="section-title" data-i18n="setupTitle">Ridiculously easy 4-step setup.</h2>
+      <p class="section-sub" data-i18n="setupSub">No terminal. No editing config files. No accounts required.</p>
 
-      <div class="segmented" role="tablist">
-        <button class="seg-btn active" type="button" data-step="0" data-i18n="tab1">1. Install</button>
-        <button class="seg-btn" type="button" data-step="1" data-i18n="tab2">2. Pair QR</button>
-        <button class="seg-btn" type="button" data-step="2" data-i18n="tab3">3. Verify</button>
-      </div>
-
-      <div class="step-card" id="stepCard">
-        <div class="step-kicker" id="stepKicker">STEP 1 OF 3</div>
-        <h3 id="stepHeading">Install the .deb package</h3>
-        <p id="stepDesc">Transfer CallRelay_1.0.0_iphoneos-arm.deb to your jailbroken iOS 12 device, install via Sileo or Zebra, and respring.</p>
-        <pre id="stepCode">dpkg -i CallRelay_1.0.0_iphoneos-arm.deb && sbreload</pre>
+      <div class="steps-grid">
+        <div class="step-box">
+          <div class="step-num">1</div>
+          <h3 data-i18n="s1Title">What you need</h3>
+          <p data-i18n="s1Body">Your old iPhone running iOS 12 with jailbreak (Sileo or Zebra), plus your main phone (iPhone or Android) with the free ntfy app installed from the App Store or Google Play.</p>
+          <div class="step-tip" data-i18n="s1Tip">No account or signup required on ntfy.</div>
+        </div>
+        <div class="step-box">
+          <div class="step-num">2</div>
+          <h3 data-i18n="s2Title">Install the file on old iPhone</h3>
+          <p data-i18n="s2Body">Tap "Download v1.0.1 (.deb)" above. Send that file to your old iPhone (AirDrop is easiest). Tap it, open with Sileo, hit Install, then tap Restart SpringBoard.</p>
+          <div class="step-tip" data-i18n="s2Tip">A "Deep Sleep" moon icon appears on your Home Screen automatically.</div>
+        </div>
+        <div class="step-box">
+          <div class="step-num">3</div>
+          <h3 data-i18n="s3Title">Tap the Setup Wizard</h3>
+          <p data-i18n="s3Body">On your old iPhone, open Settings → CallRelay → Setup Wizard (QR &amp; Test). Tap "Generate 128-bit Topic", then tap Continue. A QR code will appear on screen.</p>
+          <div class="step-tip" data-i18n="s3Tip">The secret channel is created offline on your phone (chmod 0600).</div>
+        </div>
+        <div class="step-box">
+          <div class="step-num">4</div>
+          <h3 data-i18n="s4Title">Scan QR &amp; tap Test</h3>
+          <p data-i18n="s4Body">Open the ntfy app on your main phone, tap "+", and paste the copied link (or scan the QR code). Back on the old iPhone, tap "Send Test Notification". If your main phone buzzes, you're done!</p>
+          <div class="step-tip" data-i18n="s4Tip">Calls now arrive instantly — even when the screen is locked or DND is on.</div>
+        </div>
       </div>
     </section>
 
     <section id="features" class="section">
-      <h2 class="section-title" data-i18n="featTitle">Engineered for 1 GB RAM devices.</h2>
-      <p class="section-sub" data-i18n="featSub">No persistent daemons, no heavy frameworks, and no leftover state between calls.</p>
+      <h2 class="section-title" data-i18n="featTitle">Built for old 1 GB RAM phones.</h2>
+      <p class="section-sub" data-i18n="featSub">Fast, quiet, and disappears from memory the millisecond its job is done.</p>
       <div class="grid-2">
-        <div class="feature-card">
-          <div class="badge-ok">Zero-RAM</div>
-          <h3 data-i18n="f1Title">On-Demand Ephemeral Networking</h3>
-          <p data-i18n="f1Body">No global NSURLSession stays alive in SpringBoard. Each alert opens a minimal session with caches disabled and frees sockets immediately with finishTasksAndInvalidate.</p>
+        <div class="card">
+          <h3 data-i18n="f1Title">Zero Idle RAM</h3>
+          <p data-i18n="f1Body">No background network session stays open. Each alert creates a tiny temporary connection, sends the call info, and frees everything immediately.</p>
         </div>
-        <div class="feature-card">
-          <div class="badge-ok">Zero-NAND</div>
-          <h3 data-i18n="f2Title">Privacy-First Flash Hygiene</h3>
-          <p data-i18n="f2Body">Detailed logging and caller history stay disabled by default. Call keys auto-purge from memory 30 seconds after the last ring.</p>
+        <div class="card">
+          <h3 data-i18n="f2Title">Zero-NAND Privacy</h3>
+          <p data-i18n="f2Body">Logging is off by default. Caller names and phone numbers are never saved to storage and vanish from RAM 30 seconds after the call.</p>
         </div>
-        <div class="feature-card">
-          <div class="badge-ok">Power Saving</div>
-          <h3 data-i18n="f3Title">One-Tap Deep Sleep App</h3>
-          <p data-i18n="f3Body">Tap the Deep Sleep icon on your Home Screen to turn on Airplane Mode + Low Power Mode, disable Wi-Fi/BT/CallRelay, lock the screen, and exit immediately (0 KB RAM).</p>
+        <div class="card">
+          <h3 data-i18n="f3Title">One-Tap Deep Sleep</h3>
+          <p data-i18n="f3Body">Broken power button? Tap the moon icon on your Home Screen to enable Airplane Mode + Low Power Mode, turn off Wi-Fi/BT, lock the screen, and exit (0 KB RAM). Tap again to wake up.</p>
         </div>
-        <div class="feature-card">
-          <div class="badge-ok">SpringBoard Native</div>
-          <h3 data-i18n="f4Title">Resilient Call Hooks</h3>
-          <p data-i18n="f4Body">Observes TUCallCenter directly inside SpringBoard so alerts survive Do Not Disturb, blocked calls, and quick one-ring hangups.</p>
+        <div class="card">
+          <h3 data-i18n="f4Title">Private &amp; HTTPS-Only</h3>
+          <p data-i18n="f4Body">No public default channel, no disabled SSL checks, and optional Bearer token auth for self-hosted ntfy servers.</p>
         </div>
       </div>
     </section>
 
-    <section id="security" class="section">
-      <h2 class="section-title" data-i18n="secTitle">Security by default.</h2>
-      <p class="section-sub" data-i18n="secSub">No hardcoded public topics. No disabled TLS verification. Strict file permissions.</p>
-      <div class="grid-2">
-        <div class="feature-card">
-          <h3 data-i18n="s1Title">Fail-Closed HTTPS Only</h3>
-          <p data-i18n="s1Body">Plain HTTP URLs and missing config files abort silently instead of leaking caller info. Uses iOS 12's built-in ISRG Root X1 trust store with full TLS verification.</p>
-        </div>
-        <div class="feature-card">
-          <h3 data-i18n="s2Title">chmod 0600 &amp; Bearer Auth</h3>
-          <p data-i18n="s2Body">Topic, preferences, optional Bearer token, and optional logs are stored with owner-only 0600 permissions. Logs never record secret topic paths or caller names.</p>
-        </div>
+    <section id="faq" class="section">
+      <h2 class="section-title" data-i18n="faqTitle">Quick Questions</h2>
+      <div class="faq-list">
+        <details open>
+          <summary data-i18n="q1">Do I need to pay or create an account?</summary>
+          <p data-i18n="a1">No. CallRelay is free and open source (MIT). The ntfy app is also free and works without an account using a private 128-bit random URL.</p>
+        </details>
+        <details>
+          <summary data-i18n="q2">Can someone else see who is calling me?</summary>
+          <p data-i18n="a2">Only someone who knows your exact 32-character random URL could subscribe. Never share that URL, or add an optional Bearer token in Settings if you self-host ntfy.</p>
+        </details>
+        <details>
+          <summary data-i18n="q3">Why didn't I get a cellular alert when I turned Wi-Fi off?</summary>
+          <p data-i18n="a3">On the old iPhone, open Settings → Cellular → Cellular Data Options → Enable LTE → Voice &amp; Data (VoLTE). Without VoLTE, 2G/3G drops internet data while the phone rings.</p>
+        </details>
+        <details>
+          <summary data-i18n="q4">How do I build it from source on Mac?</summary>
+          <p data-i18n="a4">Developers can clone the repo and run ./scripts/build.sh (requires Xcode Command Line Tools and python3). It compiles all three arm64 binaries with -Oz -Wall -Werror and creates dist/CallRelay_1.0.1_iphoneos-arm.deb + SHA256.</p>
+        </details>
       </div>
     </section>
 
     <section id="build" class="section">
-      <h2 class="section-title" data-i18n="buildTitle">Build from source.</h2>
-      <p class="section-sub" data-i18n="buildSub">Compiles all three arm64 binaries with -Oz -Wall -Werror and produces a legacy-dpkg-compatible .deb with SHA256 checksum.</p>
-      <div class="step-card">
-        <pre>chmod +x scripts/build.sh
-./scripts/build.sh
-# Output:
-#   dist/CallRelay_1.0.0_iphoneos-arm.deb
-#   dist/CallRelay_1.0.0_iphoneos-arm.deb.sha256</pre>
-      </div>
+      <pre>git clone https://github.com/MineMover/CallRelay.git
+cd CallRelay
+./scripts/build.sh</pre>
     </section>
   </main>
 
   <footer>
     <div class="container">
-      <span data-i18n="footerText">CallRelay — Open-source MIT License. Built for iOS 12 jailbroken devices.</span>
+      <span data-i18n="footer">CallRelay · Open Source MIT License · </span>
+      <a href="https://github.com/MineMover/CallRelay" target="_blank" rel="noopener">github.com/MineMover/CallRelay</a>
     </div>
   </footer>
 
   <script>
     const copy = {
       en: {
-        navSetup: "Setup",
-        navFeatures: "Architecture",
-        navSecurity: "Security",
-        eyebrow: "Open Source · iOS 12 · MIT License",
-        heroTitle: "Every incoming call, relayed in milliseconds.",
-        heroSub: "An ultra-lightweight iOS 12 tweak that forwards caller name & number to any HTTPS ntfy endpoint — with zero idle RAM, Zero-NAND privacy by default, and a one-tap Deep Sleep Home Screen toggle.",
-        ctaStart: "Quick Setup Guide",
-        ctaBuild: "Build from Source",
-        mRam: "Idle NSURLSession RAM",
-        mNand: "Flash Writes (Default)",
-        mEntropy: "CSPRNG Topic Entropy",
-        mContacts: "Contacts Resolve Wait",
-        setupTitle: "Ready in three steps.",
-        setupSub: "Includes a native Apple-HIG Setup Wizard with offline QR code pairing and live SpringBoard test verification.",
-        tab1: "1. Install",
-        tab2: "2. Pair QR",
-        tab3: "3. Verify",
-        featTitle: "Engineered for 1 GB RAM devices.",
-        featSub: "No persistent daemons, no heavy frameworks, and no leftover state between calls.",
-        f1Title: "On-Demand Ephemeral Networking",
-        f1Body: "No global NSURLSession stays alive in SpringBoard. Each alert opens a minimal session with caches disabled and frees sockets immediately with finishTasksAndInvalidate.",
-        f2Title: "Privacy-First Flash Hygiene",
-        f2Body: "Detailed logging and caller history stay disabled by default. Call keys auto-purge from memory 30 seconds after the last ring.",
-        f3Title: "One-Tap Deep Sleep App",
-        f3Body: "Tap the Deep Sleep icon on your Home Screen to turn on Airplane Mode + Low Power Mode, disable Wi-Fi/BT/CallRelay, lock the screen, and exit immediately (0 KB RAM).",
-        f4Title: "Resilient Call Hooks",
-        f4Body: "Observes TUCallCenter directly inside SpringBoard so alerts survive Do Not Disturb, blocked calls, and quick one-ring hangups.",
-        secTitle: "Security by default.",
-        secSub: "No hardcoded public topics. No disabled TLS verification. Strict file permissions.",
-        s1Title: "Fail-Closed HTTPS Only",
-        s1Body: "Plain HTTP URLs and missing config files abort silently instead of leaking caller info. Uses iOS 12's built-in ISRG Root X1 trust store with full TLS verification.",
-        s2Title: "chmod 0600 & Bearer Auth",
-        s2Body: "Topic, preferences, optional Bearer token, and optional logs are stored with owner-only 0600 permissions. Logs never record secret topic paths or caller names.",
-        buildTitle: "Build from source.",
-        buildSub: "Compiles all three arm64 binaries with -Oz -Wall -Werror and produces a legacy-dpkg-compatible .deb with SHA256 checksum.",
-        footerText: "CallRelay — Open-source MIT License. Built for iOS 12 jailbroken devices.",
-        steps: [
-          {
-            kicker: "STEP 1 OF 3",
-            heading: "Install the .deb package",
-            desc: "Transfer CallRelay_1.0.0_iphoneos-arm.deb to your jailbroken iOS 12 device, install via Sileo or Zebra, and respring.",
-            code: "dpkg -i CallRelay_1.0.0_iphoneos-arm.deb && sbreload"
-          },
-          {
-            kicker: "STEP 2 OF 3",
-            heading: "Generate topic & scan QR code",
-            desc: "Open Settings > CallRelay > Setup Wizard. Generate a 128-bit random HTTPS topic (chmod 0600), then scan the offline QR code inside the ntfy app on your primary device.",
-            code: "https://ntfy.sh/callrelay-<32-random-hex-chars>"
-          },
-          {
-            kicker: "STEP 3 OF 3",
-            heading: "Run live verification",
-            desc: "Tap 'Send Test Notification' inside the wizard to verify TLS, delivery latency (HTTP 200), and haptic confirmation. Use the Deep Sleep Home Screen icon whenever you want zero battery drain.",
-            code: "Status: Success! HTTP 200 (184 ms)"
-          }
-        ]
+        title: "CallRelay — Incoming Call Alerts for iOS 12",
+        brand: "CallRelay",
+        toggle: "TR · AramaBildir",
+        navSetup: "Easy Setup",
+        navFeatures: "Why Light",
+        navFaq: "FAQ",
+        eyebrow: "Open Source · iOS 12 · Free & MIT",
+        heroTitle: "When your old iPhone rings, your new phone knows.",
+        heroSub: "CallRelay forwards incoming caller name and phone number from a jailbroken iOS 12 device to your main phone (iPhone or Android) in milliseconds — zero idle RAM, no coding needed, and a one-tap Deep Sleep button.",
+        ctaDownload: "Download v1.0.1 (.deb)",
+        ctaGuide: "2-Minute Setup Guide",
+        mRam: "Idle Network RAM",
+        mNand: "Saved to Disk (Default)",
+        mEntropy: "Private Random Channel",
+        mTime: "No-Terminal Setup",
+        setupTitle: "Ridiculously easy 4-step setup.",
+        setupSub: "No terminal. No editing config files. No accounts required.",
+        s1Title: "What you need",
+        s1Body: "Your old iPhone running iOS 12 with jailbreak (Sileo or Zebra), plus your main phone (iPhone or Android) with the free ntfy app installed from the App Store or Google Play.",
+        s1Tip: "No account or signup required on ntfy.",
+        s2Title: "Install the file on old iPhone",
+        s2Body: "Tap \"Download v1.0.1 (.deb)\" above. Send that file to your old iPhone (AirDrop is easiest). Tap it, open with Sileo, hit Install, then tap Restart SpringBoard.",
+        s2Tip: "A \"Deep Sleep\" moon icon appears on your Home Screen automatically.",
+        s3Title: "Tap the Setup Wizard",
+        s3Body: "On your old iPhone, open Settings → CallRelay → Setup Wizard (QR & Test). Tap \"Generate 128-bit Topic\", then tap Continue. A QR code will appear on screen.",
+        s3Tip: "The secret channel is created offline on your phone (chmod 0600).",
+        s4Title: "Scan QR & tap Test",
+        s4Body: "Open the ntfy app on your main phone, tap \"+\", and paste the copied link (or scan the QR code). Back on the old iPhone, tap \"Send Test Notification\". If your main phone buzzes, you're done!",
+        s4Tip: "Calls now arrive instantly — even when the screen is locked or DND is on.",
+        featTitle: "Built for old 1 GB RAM phones.",
+        featSub: "Fast, quiet, and disappears from memory the millisecond its job is done.",
+        f1Title: "Zero Idle RAM",
+        f1Body: "No background network session stays open. Each alert creates a tiny temporary connection, sends the call info, and frees everything immediately.",
+        f2Title: "Zero-NAND Privacy",
+        f2Body: "Logging is off by default. Caller names and phone numbers are never saved to storage and vanish from RAM 30 seconds after the call.",
+        f3Title: "One-Tap Deep Sleep",
+        f3Body: "Broken power button? Tap the moon icon on your Home Screen to enable Airplane Mode + Low Power Mode, turn off Wi-Fi/BT, lock the screen, and exit (0 KB RAM). Tap again to wake up.",
+        f4Title: "Private & HTTPS-Only",
+        f4Body: "No public default channel, no disabled SSL checks, and optional Bearer token auth for self-hosted ntfy servers.",
+        faqTitle: "Quick Questions",
+        q1: "Do I need to pay or create an account?",
+        a1: "No. CallRelay is free and open source (MIT). The ntfy app is also free and works without an account using a private 128-bit random URL.",
+        q2: "Can someone else see who is calling me?",
+        a2: "Only someone who knows your exact 32-character random URL could subscribe. Never share that URL, or add an optional Bearer token in Settings if you self-host ntfy.",
+        q3: "Why didn't I get a cellular alert when I turned Wi-Fi off?",
+        a3: "On the old iPhone, open Settings → Cellular → Cellular Data Options → Enable LTE → Voice & Data (VoLTE). Without VoLTE, 2G/3G drops internet data while the phone rings.",
+        q4: "How do I build it from source on Mac?",
+        a4: "Developers can clone the repo and run ./scripts/build.sh (requires Xcode Command Line Tools and python3). It compiles all three arm64 binaries with -Oz -Wall -Werror and creates dist/CallRelay_1.0.1_iphoneos-arm.deb + SHA256.",
+        footer: "CallRelay · Open Source MIT License · "
       },
       tr: {
-        navSetup: "Kurulum",
-        navFeatures: "Mimari",
-        navSecurity: "Güvenlik",
-        eyebrow: "Açık Kaynak · iOS 12 · MIT Lisansı",
-        heroTitle: "Her gelen arama, milisaniyeler içinde cebinde.",
-        heroSub: "Arayan kişi adını ve numarasını herhangi bir HTTPS ntfy adresine ileten ultra hafif iOS 12 tweak'i — boşta sıfır RAM, varsayılan Sıfır NAND gizliliği ve tek dokunuşlu Derin Uyku ana ekran butonu.",
-        ctaStart: "Hızlı Kurulum Rehberi",
-        ctaBuild: "Kaynaktan Derle",
-        mRam: "Boşta NSURLSession RAM",
-        mNand: "NAND Yazımı (Varsayılan)",
-        mEntropy: "CSPRNG Konu Entropisi",
-        mContacts: "Rehber Çözümleme Bekleme",
-        setupTitle: "Üç adımda hazır.",
-        setupSub: "Çevrimdışı QR kod eşleştirme ve canlı SpringBoard test doğrulaması içeren yerel Apple-HIG Kurulum Sihirbazı.",
-        tab1: "1. Kurulum",
-        tab2: "2. QR Eşleştir",
-        tab3: "3. Doğrula",
-        featTitle: "1 GB RAM cihazlar için tasarlandı.",
-        featSub: "Kalıcı daemon yok, ağır kütüphane yok, aramalar arasında bellek yükü yok.",
-        f1Title: "İhtiyaç Anında Geçici Ağ",
-        f1Body: "SpringBoard içinde kalıcı NSURLSession tutulmaz. Her bildirimde önbelleksiz geçici oturum açılır ve biter bitmez finishTasksAndInvalidate ile kapatılır.",
-        f2Title: "Gizlilik Odaklı Sıfır NAND",
-        f2Body: "Detaylı loglama ve arama geçmişi varsayılan kapalıdır. Dedup anahtarları son aramadan 30 saniye sonra RAM'den otomatik silinir.",
-        f3Title: "Tek Dokunuşlu Derin Uyku Uygulaması",
-        f3Body: "Ana ekrandaki Deep Sleep ikonuna basınca Uçak Modu + Düşük Güç Modu açılır, Wi-Fi/BT/CallRelay kapanır, ekran kilitlenir ve uygulama exit(0) ile kapanır (0 KB RAM).",
-        f4Title: "Dayanıklı Arama Dinleyici",
-        f4Body: "TUCallCenter doğrudan SpringBoard içinden izlenir; Rahatsız Etme, engelli aramalar ve tek çalışlık kapanmalarda bildirim kaybolmaz.",
-        secTitle: "Varsayılan olarak güvenli.",
-        secSub: "Sabitlenmiş herkese açık konu yok. TLS kapatma yok. Sıkı dosya izinleri.",
-        s1Title: "Fail-Closed & Sadece HTTPS",
-        s1Body: "Düz HTTP adresleri ve eksik yapılandırma dosyaları veri sızdırmak yerine işlemi iptal eder. iOS 12'nin yerleşik ISRG Root X1 deposu ile tam TLS doğrulaması yapılır.",
-        s2Title: "chmod 0600 & Bearer Token",
-        s2Body: "Topic, tercihler, isteğe bağlı Bearer token ve isteğe bağlı loglar yalnızca sahip erişimli 0600 izniyle saklanır. Loglar asla topic yolunu veya arayan adını yazmaz.",
-        buildTitle: "Kaynaktan derle.",
-        buildSub: "Üç arm64 ikiliyi -Oz -Wall -Werror ile derler ve SHA256 özetiyle birlikte iOS 12 dpkg uyumlu .deb üretir.",
-        footerText: "CallRelay — Açık kaynak MIT Lisansı. Jailbreak'li iOS 12 cihazlar için.",
-        steps: [
-          {
-            kicker: "ADIM 1 / 3",
-            heading: ".deb paketini kur",
-            desc: "CallRelay_1.0.0_iphoneos-arm.deb dosyasını jailbreak'li iOS 12 cihazına gönder, Sileo veya Zebra ile kur ve respring yap.",
-            code: "dpkg -i CallRelay_1.0.0_iphoneos-arm.deb && sbreload"
-          },
-          {
-            kicker: "ADIM 2 / 3",
-            heading: "Gizli topic oluştur ve QR kodu tara",
-            desc: "Ayarlar > CallRelay > Kurulum Sihirbazı'nı aç. 128-bit rastgele HTTPS topic üret (chmod 0600) ve ana telefonundaki ntfy uygulamasıyla çevrimdışı QR kodu tara.",
-            code: "https://ntfy.sh/callrelay-<32-rastgele-hex-karakter>"
-          },
-          {
-            kicker: "ADIM 3 / 3",
-            heading: "Canlı test yap",
-            desc: "Sihirbaz içindeki 'Test Bildirimi Gonder' butonuna dokunarak TLS, gecikme (HTTP 200) ve dokunsal onayı doğrula. Pil tasarrufu gerektiğinde ana ekrandaki Deep Sleep ikonunu kullan.",
-            code: "Durum: Basarili! HTTP 200 (184 ms)"
-          }
-        ]
+        title: "AramaBildir — Eski iPhone Gelen Arama Bildirici (iOS 12)",
+        brand: "AramaBildir",
+        toggle: "EN · CallRelay",
+        navSetup: "Kolay Kurulum",
+        navFeatures: "Neden Hafif",
+        navFaq: "SSS",
+        eyebrow: "Açık Kaynak · iOS 12 · Ücretsiz & MIT",
+        heroTitle: "Eski iPhone'un çaldığında, yeni telefonun anında bilsin.",
+        heroSub: "AramaBildir (global adı: CallRelay), jailbreak'li iOS 12 cihazına gelen kişi adını ve numarasını anında yeni telefonuna (iPhone veya Android) bildirir — boşta sıfır RAM, kod yazma derdi yok ve tek tuş Derin Uyku butonu.",
+        ctaDownload: "v1.0.1 İndir (.deb)",
+        ctaGuide: "2 Dakikada Kurulum Rehberi",
+        mRam: "Boşta Ağ RAM Yükü",
+        mNand: "Diske Yazılan (Varsayılan)",
+        mEntropy: "Gizli Rastgele Kanal",
+        mTime: "Terminalsiz Kurulum",
+        setupTitle: "Çok basit 4 adımda kurulum.",
+        setupSub: "Terminal yok. Kod yok. Hesap açmak yok. Gerçekten 2 dakika sürer.",
+        s1Title: "Ne lazım?",
+        s1Body: "Sadece iki şey: Jailbreak'li eski iPhone'un (iOS 12, Sileo veya Zebra kurulu) ve yeni telefonun (iPhone veya Android). Yeni telefonuna App Store / Google Play'den ücretsiz ntfy uygulamasını indir.",
+        s1Tip: "ntfy uygulamasında üye olmana bile gerek yok.",
+        s2Title: "Dosyayı eski iPhone'a kur",
+        s2Body: "Yukarıdaki \"v1.0.1 İndir (.deb)\" butonuna bas. İnen dosyayı AirDrop ile eski iPhone'a gönder. Dosyaya dokun → Sileo ile aç → Kur → Restart SpringBoard de.",
+        s2Tip: "Ana ekrana kendiliğinden hilal simgeli \"Deep Sleep\" (Derin Uyku) ikonu gelir.",
+        s3Title: "Kurulum Sihirbazı'na bas",
+        s3Body: "Eski iPhone'da Ayarlar → AramaBildir (İngilizce cihazda CallRelay) menüsüne gir → \"Kurulum Sihirbazı\" butonuna bas. \"128-bit Rastgele Topic Oluştur\" tuşuna basıp \"İleri\" de. Ekranda kocaman bir QR kod çıkacak.",
+        s3Tip: "Gizli kanal tamamen telefonunda üretilir (chmod 0600), kimse göremez.",
+        s4Title: "QR okut & Test'e bas",
+        s4Body: "Yeni telefonunda ntfy uygulamasını aç → \"+\" butonuna bas → kopyalanan linki yapıştır (veya QR kodu okut). Eski iPhone'da \"Test Bildirimi Gönder\" butonuna bas. Yeni telefonuna bildirim düştüyse hayırlı olsun, bitti!",
+        s4Tip: "Artık ekran kilitli ya da Rahatsız Etme açık olsa bile aramalar anında düşer.",
+        featTitle: "1 GB RAM'li eski telefonlar için yapıldı.",
+        featSub: "İşi bitince milisaniyede bellekten silinir, telefonu hiç yormaz.",
+        f1Title: "Boşta Sıfır RAM",
+        f1Body: "Arka planda sürekli açık bekleyen bağlantı yoktur. Bildirim anında geçici küçük bir bağlantı açılır, gönderir ve bellekten anında silinir.",
+        f2Title: "Sıfır NAND Gizliliği",
+        f2Body: "Log tutma varsayılan olarak kapalıdır. Arayan kişi adı ve numarası diske hiç yazılmaz; aramadan 30 saniye sonra RAM'den de temizlenir.",
+        f3Title: "Tek Tuş Derin Uyku",
+        f3Body: "Güç tuşun mu bozuk? Ana ekrandaki hilal ikonuna dokun: Uçak Modu + Düşük Güç Modu açılır, Wi-Fi/BT kapanır, ekran kilitlenir ve uygulama kapanır (0 KB RAM). Tekrar basınca her şey açılır.",
+        f4Title: "Gizli & Sadece HTTPS",
+        f4Body: "Herkese açık sabit kanal yoktur, SSL kontrolü asla kapatılmaz. Kendi ntfy sunucunu kullananlar için isteğe bağlı Bearer token desteği vardır.",
+        faqTitle: "Sık Sorulan Sorular",
+        q1: "Ücretli mi, hesap açmam gerekiyor mu?",
+        a1: "Hayır. AramaBildir tamamen ücretsiz ve açık kaynaklıdır (MIT). ntfy uygulaması da ücretsizdir ve hesap açmadan çalışır.",
+        q2: "Beni kimin aradığını başkası görebilir mi?",
+        a2: "Sadece senin 32 karakterlik rastgele kanal adresini bilen biri görebilir. Bu linki kimseyle paylaşma. Kendi ntfy sunucun varsa Ayarlar'dan Bearer token da ekleyebilirsin.",
+        q3: "Wi-Fi kapalıyken hücresel aramada neden bildirim gelmedi?",
+        a3: "Eski iPhone'da Ayarlar → Hücresel → Hücresel Veri Seçenekleri → LTE'yi Etkinleştir → Ses ve Veri (VoLTE) seçeneğini aç. VoLTE kapalıysa 2G/3G aramasında internet kısa süre kesilir.",
+        q4: "Mac'te kaynak koddan nasıl derlerim?",
+        a4: "Geliştiriciler repoyu klonlayıp ./scripts/build.sh çalıştırabilir (Xcode Command Line Tools ve python3 yeterli). 3 arm64 ikiliyi -Oz -Wall -Werror ile derleyip .deb + SHA256 üretir.",
+        footer: "AramaBildir (CallRelay) · Açık Kaynak MIT Lisansı · "
       }
     };
 
+    const params = new URLSearchParams(window.location.search);
+    const qLang = params.get("lang");
     let lang = (navigator.language || "en").toLowerCase().startsWith("tr") ? "tr" : "en";
     try {
       const saved = localStorage.getItem("callrelay_lang");
       if (saved === "en" || saved === "tr") lang = saved;
     } catch (e) {}
-
-    let activeStep = 0;
-
-    function renderStep() {
-      const s = copy[lang].steps[activeStep];
-      document.getElementById("stepKicker").textContent = s.kicker;
-      document.getElementById("stepHeading").textContent = s.heading;
-      document.getElementById("stepDesc").textContent = s.desc;
-      document.getElementById("stepCode").textContent = s.code;
-      document.querySelectorAll(".seg-btn").forEach((b) => {
-        b.classList.toggle("active", Number(b.dataset.step) === activeStep);
-      });
-    }
+    if (qLang === "en" || qLang === "tr") lang = qLang;
 
     function applyLang() {
+      const t = copy[lang];
       document.documentElement.lang = lang;
-      document.getElementById("langBtn").textContent = lang === "en" ? "TR" : "EN";
+      document.title = t.title;
+      document.getElementById("navBrand").textContent = t.brand;
+      document.getElementById("langBtn").textContent = t.toggle;
       document.querySelectorAll("[data-i18n]").forEach((el) => {
         const key = el.dataset.i18n;
-        if (copy[lang][key]) el.textContent = copy[lang][key];
+        if (t[key]) el.textContent = t[key];
       });
-      renderStep();
     }
 
     document.getElementById("langBtn").addEventListener("click", () => {
       lang = lang === "en" ? "tr" : "en";
       try { localStorage.setItem("callrelay_lang", lang); } catch (e) {}
+      const url = new URL(window.location.href);
+      url.searchParams.set("lang", lang);
+      window.history.replaceState({}, "", url.toString());
       applyLang();
-    });
-
-    document.querySelectorAll(".seg-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        activeStep = Number(btn.dataset.step);
-        renderStep();
-      });
     });
 
     applyLang();

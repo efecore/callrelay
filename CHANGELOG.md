@@ -1,6 +1,13 @@
 # Changelog
 
-All notable changes to CallRelay will be documented in this file.
+All notable changes to CallRelay / AramaBildir will be documented in this file.
+
+## [1.0.1] - 2026-12-19
+
+### Added
+- **Dual Branding (`CallRelay` / `AramaBildir`):** Automatic Turkish brand name **AramaBildir** across iOS Settings, Setup Wizard, test alerts, `README.tr.md`, and the GitHub Pages web page (`?lang=tr` ↔ `?lang=en` with live URL state sync).
+- **Zero-Jargon Beginner Setup Guide:** Rewrote `docs/index.html`, `README.md`, and `README.tr.md` into a dead-simple 4-step guide (no terminal, no coding) with FAQ and direct download CTA.
+- **Forum Launch Pack:** Added `docs/FORUM_POSTS.md` with ready-to-paste posts for Reddit (`r/jailbreak` / `r/LegacyJailbreak`) and Turkish forums (Technopat / DonanımHaber / ShiftDelete).
 
 ## [1.0.0] - 2026-12-19
 

@@ -1,0 +1,72 @@
+# Forum Launch Posts (Ready to Copy-Paste)
+
+---
+
+## 1. Reddit (`r/jailbreak` & `r/LegacyJailbreak`) — English
+
+**Title:**
+`[Release] CallRelay — Ultra-light iOS 12 tweak that forwards incoming calls to ntfy (0 KB idle RAM, Zero-NAND, QR Setup Wizard, Deep Sleep app)`
+
+**Body:**
+```markdown
+Hey everyone!
+
+I had an old jailbroken **iPhone 6 (iOS 12, 1 GB RAM)** with a **broken power button** sitting on a secondary SIM, and I wanted incoming caller names & numbers forwarded instantly to my main phone anywhere (not just same-Wi-Fi Apple Continuity) — without running heavy Activator/Flipswitch scripts or draining the battery.
+
+So I built and open-sourced **CallRelay** (MIT license):
+
+### Highlights
+- **Real-time call relay (`SpringBoard` native):** Hooks `TUCallCenter` directly so alerts work even with Do Not Disturb, blocked calls, or quick one-ring hangups. Waits `0.20s` for Contacts to resolve the caller's name.
+- **0 KB idle network RAM:** No persistent `NSURLSession`, no URL cache, no cookies. Each alert opens a minimal ephemeral session and immediately calls `finishTasksAndInvalidate`.
+- **Zero-NAND privacy by default:** Logging & caller history are OFF by default. Dedup keys auto-purge from RAM 30 seconds after the last call.
+- **Apple-HIG 3-Step Setup Wizard (no terminal needed!):**
+  1. Generate a 128-bit random HTTPS `ntfy` topic (`chmod 0600`) + optional Bearer token.
+  2. Scan an **offline, locally rendered QR code** (`CoreImage`) on your main phone (iPhone or Android).
+  3. Send a live test notification with HTTP latency & haptic confirmation.
+- **One-Tap Deep Sleep Home Screen Icon (`/Applications/CallRelaySleep.app`):** Perfect for broken power buttons — toggles Airplane Mode + Low Power Mode, kills Wi-Fi/BT/CallRelay, locks the screen (`_simulateLockButtonPress` → `SBSLockDevice`), and immediately calls `exit(0)`.
+- **Security:** Fail-closed (no hardcoded public topic), HTTPS-only (uses iOS 12's built-in `ISRG Root X1` trust store — zero TLS bypass).
+- **Bilingual:** Auto-switches EN/TR (`CallRelay` / `AramaBildir`).
+
+### Links
+- **Beginner Web Guide (2-min setup):** https://minemover.github.io/CallRelay/?lang=en
+- **Download `.deb` + SHA256:** https://github.com/MineMover/CallRelay/releases/latest
+- **Source Code (MIT):** https://github.com/MineMover/CallRelay
+
+All three `arm64` binaries compile cleanly with `-Oz -Wall -Werror` using `scripts/build.sh` on macOS. Feedback, PRs, and iOS 12 device test reports are very welcome!
+```
+
+---
+
+## 2. Technopat Sosyal / DonanımHaber / ShiftDelete — Türkçe
+
+**Başlık:**
+`[Açık Kaynak] AramaBildir (CallRelay) — Eski iPhone'a gelen aramaları anında yeni telefonunuza bildirin (Sıfır RAM/NAND + QR Kurulum + Tek Tuş Derin Uyku)`
+
+**İçerik:**
+```markdown
+Selamlar,
+
+Kenarda duran **güç tuşu bozuk, iOS 12 (1 GB RAM) jailbreak'li eski iPhone 6** cihazımdaki hatta gelen aramaları (evde/dışarıda fark etmeksizin) yeni telefonuma **anında** bildirecek hafif bir çözüm arıyordum. Activator/Flipswitch gibi ağır araçlar yerine sıfırdan yazıp **AramaBildir** (global adı: **CallRelay**) olarak açık kaynak (MIT) yayınladım.
+
+### Neler yapıyor?
+- **Anlık arama bildirimi:** Arayan kişinin **adını ve numarasını** yeni telefonunuza (iPhone veya Android — ücretsiz **ntfy** uygulamasıyla) anında gönderir. Rahatsız Etme açıkken veya tek çalışta kapandığında bile çalışır.
+- **Boşta sıfır RAM & Sıfır NAND:** Arka planda sürekli açık bekleyen bağlantı yoktur. İstek biter bitmez oturum bellekten silinir. Loglama varsayılan kapalıdır; arayan verisi diske yazılmaz.
+- **Terminalsiz 3 adımlı Kurulum Sihirbazı:**
+  1. Tek dokunuşla **128-bit gizli HTTPS topic** üretir (`chmod 0600`).
+  2. Ekranda **çevrimdışı QR kod** çıkar — yeni telefonunuzla okutup abone olursunuz.
+  3. **Test Bildirimi Gönder** ile anlık gecikmeyi (`HTTP 200 (ms)`) görürsünüz.
+- **Güç tuşu bozuk cihazlar için tek tuş "Deep Sleep" (Derin Uyku) ikonu:** Ana ekrandaki hilal ikonuna basınca Uçak Modu + Düşük Güç Modu açılır, Wi-Fi/BT kapanır, ekran kilitlenir ve uygulama `exit(0)` ile kapanır (0 KB RAM). Tekrar basınca her şey geri açılır.
+- **Gizlilik:** Sabit herkese açık kanal yok, TLS kapatma yok (iOS 12 `ISRG Root X1`'e yerleşik güveniyor), isteğe bağlı Bearer token desteği var.
+
+### 2 Dakikada Kurulum (Sıfır Teknik Bilgi)
+1. `.deb` dosyasını indirip AirDrop ile eski iPhone'a gönderin → **Sileo** ile açıp **Kur** → **Restart SpringBoard**.
+2. **Ayarlar → AramaBildir → Kurulum Sihirbazı**'ndan gizli kanalınızı oluşturup yeni telefonunuzdaki ücretsiz **ntfy** uygulamasıyla QR kodu okutun.
+3. **Test Bildirimi Gönder**'e basın — bu kadar!
+
+### Bağlantılar
+- **Görsel Kurulum Rehberi (Türkçe):** https://minemover.github.io/CallRelay/?lang=tr
+- **`.deb` İndir (v1.0.1 + SHA256):** https://github.com/MineMover/CallRelay/releases/latest
+- **Açık Kaynak Kod (GitHub / MIT):** https://github.com/MineMover/CallRelay
+
+Geliştirmek veya incelemek isteyenler için her şey GitHub'da açık. Yorumlarınızı ve farklı iOS 12 cihaz testlerinizi beklerim!
+```

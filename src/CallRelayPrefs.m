@@ -181,7 +181,7 @@ static UIColor *crSecondaryText(void) {
     self.textView.text = text.length > 0
         ? text
         : CRLoc(@"No logs yet.\nEnable 'Detailed Logging' in CallRelay Settings to capture events.\n",
-                @"Henuz log kaydi yok.\nOlaylari toplamak icin CallRelay Ayarlar > Detayli Log Kaydi secenegini acin.\n");
+                @"Henuz log kaydi yok.\nOlaylari toplamak icin AramaBildir Ayarlar > Detayli Log Kaydi secenegini acin.\n");
     dispatch_async(dispatch_get_main_queue(), ^{
         NSUInteger len = self.textView.text.length;
         if (len > 0) {
@@ -273,7 +273,7 @@ static void onSetupStatusUpdated(CFNotificationCenterRef center, void *observer,
 
     UILabel *brandTitle = [[UILabel alloc] init];
     brandTitle.translatesAutoresizingMaskIntoConstraints = NO;
-    brandTitle.text = @"CallRelay";
+    brandTitle.text = CRLoc(@"CallRelay", @"AramaBildir");
     brandTitle.font = [UIFont systemFontOfSize:16.0 weight:UIFontWeightSemibold];
     brandTitle.textColor = [UIColor blackColor];
     [header.contentView addSubview:brandTitle];
@@ -728,7 +728,7 @@ static void onStatusUpdated(CFNotificationCenterRef center, void *observer, CFSt
 
 - (void)viewDidLoad {
     [super viewDidLoad];
-    self.title = @"CallRelay";
+    self.title = CRLoc(@"CallRelay", @"AramaBildir");
     CFNotificationCenterAddObserver(CFNotificationCenterGetDarwinNotifyCenter(),
                                     (__bridge const void *)self,
                                     onStatusUpdated,
@@ -816,7 +816,7 @@ static void onStatusUpdated(CFNotificationCenterRef center, void *observer, CFSt
     if ([crLoadPrefs()[@"deepSleep"] boolValue]) return CRLoc(@"Deep Sleep", @"Derin Uyku");
     BOOL enabled = [[self getEnabled:nil] boolValue];
     if (!enabled) return CRLoc(@"Disabled", @"Kapali");
-    return [NSString stringWithFormat:CRLoc(@"Active (v%@)", @"Aktif (v%@)"), st[@"version"] ?: @"1.0.0"];
+    return [NSString stringWithFormat:CRLoc(@"Active (v%@)", @"Aktif (v%@)"), st[@"version"] ?: @"1.0.1"];
 }
 
 - (id)getLoadedAt:(PSSpecifier *)spec {
@@ -866,7 +866,7 @@ static void onStatusUpdated(CFNotificationCenterRef center, void *observer, CFSt
 - (void)deepSleepTapped:(PSSpecifier *)spec {
     if (!crIsDaemonLive([self statusDict])) {
         [self showAlert:CRLoc(@"Tweak Not Active", @"Tweak Aktif Degil")
-                message:CRLoc(@"CallRelay is not loaded in SpringBoard yet. Please Respring first.", @"CallRelay SpringBoard'da yuklu gorunmuyor. Once Respring yapin.")];
+                message:CRLoc(@"CallRelay is not loaded in SpringBoard yet. Please Respring first.", @"AramaBildir SpringBoard'da yuklu gorunmuyor. Once Respring yapin.")];
         return;
     }
     CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(),
@@ -877,20 +877,20 @@ static void onStatusUpdated(CFNotificationCenterRef center, void *observer, CFSt
 - (void)normalModeTapped:(PSSpecifier *)spec {
     if (!crIsDaemonLive([self statusDict])) {
         [self showAlert:CRLoc(@"Tweak Not Active", @"Tweak Aktif Degil")
-                message:CRLoc(@"CallRelay is not loaded in SpringBoard yet. Please Respring first.", @"CallRelay SpringBoard'da yuklu gorunmuyor. Once Respring yapin.")];
+                message:CRLoc(@"CallRelay is not loaded in SpringBoard yet. Please Respring first.", @"AramaBildir SpringBoard'da yuklu gorunmuyor. Once Respring yapin.")];
         return;
     }
     CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(),
                                          CFSTR("com.callrelay.tweak.normalmode"),
                                          NULL, NULL, true);
     [self showAlert:CRLoc(@"Normal Mode Active", @"Normal Mod Aktif")
-            message:CRLoc(@"Airplane Mode and Low Power Mode turned off; Wi-Fi and CallRelay enabled.", @"Ucak Modu ve Dusuk Guc Modu kapatildi; Wi-Fi ve CallRelay acildi.")];
+            message:CRLoc(@"Airplane Mode and Low Power Mode turned off; Wi-Fi and CallRelay enabled.", @"Ucak Modu ve Dusuk Guc Modu kapatildi; Wi-Fi ve AramaBildir acildi.")];
 }
 
 - (void)lockScreenTapped:(PSSpecifier *)spec {
     if (!crIsDaemonLive([self statusDict])) {
         [self showAlert:CRLoc(@"Tweak Not Active", @"Tweak Aktif Degil")
-                message:CRLoc(@"CallRelay is not loaded in SpringBoard yet. Please Respring first.", @"CallRelay SpringBoard'da yuklu gorunmuyor. Once Respring yapin.")];
+                message:CRLoc(@"CallRelay is not loaded in SpringBoard yet. Please Respring first.", @"AramaBildir SpringBoard'da yuklu gorunmuyor. Once Respring yapin.")];
         return;
     }
     CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(),
@@ -1026,7 +1026,7 @@ static void onStatusUpdated(CFNotificationCenterRef center, void *observer, CFSt
 - (void)sendTestTapped:(PSSpecifier *)spec {
     if (!crIsDaemonLive([self statusDict])) {
         [self showAlert:CRLoc(@"Tweak Not Active", @"Tweak Aktif Degil")
-                message:CRLoc(@"CallRelay is not loaded in SpringBoard yet. Please Respring first.", @"CallRelay SpringBoard'da yuklu gorunmuyor. Once Respring yapin.")];
+                message:CRLoc(@"CallRelay is not loaded in SpringBoard yet. Please Respring first.", @"AramaBildir SpringBoard'da yuklu gorunmuyor. Once Respring yapin.")];
         return;
     }
     if (!crCurrentTopicURL()) {
@@ -1084,7 +1084,7 @@ static void onStatusUpdated(CFNotificationCenterRef center, void *observer, CFSt
         [list addObject:[PSSpecifier preferenceSpecifierNamed:CRLoc(@"Device Name", @"Cihaz Adi") target:self set:NULL get:@selector(getDeviceNameDisplay:) detail:Nil cell:4 edit:Nil]];
 
         PSSpecifier *gPower = [PSSpecifier groupSpecifierWithName:CRLoc(@"Deep Sleep & Power", @"Derin Uyku & Guc")];
-        [gPower setProperty:CRLoc(@"Deep Sleep enables Airplane Mode + Low Power Mode, disables Wi-Fi/Bluetooth/CallRelay, and locks the screen without breaking your jailbreak.", @"Derin Uyku: Ucak Modu + Dusuk Guc Modu acar, Wi-Fi/Bluetooth/CallRelay'i kapatir ve jailbreak'i bozmadan ekrani kilitler.") forKey:@"footerText"];
+        [gPower setProperty:CRLoc(@"Deep Sleep enables Airplane Mode + Low Power Mode, disables Wi-Fi/Bluetooth/CallRelay, and locks the screen without breaking your jailbreak.", @"Derin Uyku: Ucak Modu + Dusuk Guc Modu acar, Wi-Fi/Bluetooth/AramaBildir'i kapatir ve jailbreak'i bozmadan ekrani kilitler.") forKey:@"footerText"];
         [list addObject:gPower];
 
         PSSpecifier *sleepBtn = [PSSpecifier preferenceSpecifierNamed:CRLoc(@"Enter Deep Sleep", @"Derin Uyku Ac") target:self set:NULL get:NULL detail:Nil cell:13 edit:Nil];
@@ -1102,7 +1102,7 @@ static void onStatusUpdated(CFNotificationCenterRef center, void *observer, CFSt
         PSSpecifier *g2 = [PSSpecifier groupSpecifierWithName:CRLoc(@"Controls", @"Kontrol")];
         [list addObject:g2];
 
-        [list addObject:[PSSpecifier preferenceSpecifierNamed:CRLoc(@"Enable CallRelay", @"CallRelay Aktif") target:self set:@selector(setEnabled:specifier:) get:@selector(getEnabled:) detail:Nil cell:6 edit:Nil]];
+        [list addObject:[PSSpecifier preferenceSpecifierNamed:CRLoc(@"Enable CallRelay", @"AramaBildir Aktif") target:self set:@selector(setEnabled:specifier:) get:@selector(getEnabled:) detail:Nil cell:6 edit:Nil]];
         [list addObject:[PSSpecifier preferenceSpecifierNamed:CRLoc(@"Detailed Logging", @"Detayli Log Kaydi") target:self set:@selector(setDebugLog:specifier:) get:@selector(getDebugLog:) detail:Nil cell:6 edit:Nil]];
 
         PSSpecifier *topicBtn = [PSSpecifier preferenceSpecifierNamed:CRLoc(@"Topic & Token Settings", @"Topic & Token Ayarlari") target:self set:NULL get:NULL detail:Nil cell:13 edit:Nil];
