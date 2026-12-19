@@ -82,7 +82,8 @@ chmod +x scripts/build.sh
 ## Hata Bildirimi ve İletişim
 
 - **Hata / Özellik İsteği / Destek:** [GitHub Issues](https://github.com/efecore/callrelay/issues/new) üzerinden iOS sürümünüz, jailbreak adınız ve **Ayarlar → AramaBildir → Detayli Loglari Gor** ekranından kopyaladığınız loglarla birlikte konu açabilirsiniz *(loglarda telefon numarası veya gizli topic yer almaz)*.
-- **Güvenlik Açıkları:** Lütfen açık issue açmadan önce [SECURITY.md](SECURITY.md) dosyasını takip edin (GitHub Security Advisories).
+- **E-posta:** [efe@efedemir.me](mailto:efe@efedemir.me)
+- **Güvenlik Açıkları:** Lütfen açık issue açmadan önce [SECURITY.md](SECURITY.md) dosyasını takip edin (GitHub Security Advisories veya `efe@efedemir.me`).
 
 ## Lisans
 
