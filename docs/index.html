@@ -287,6 +287,16 @@
       gap: 16px;
     }
 
+    .grid-trust {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .grid-trust .card-wide {
+      grid-column: 1 / -1;
+    }
+
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -364,7 +374,7 @@
 
     @media (max-width: 720px) {
       .metrics { grid-template-columns: repeat(2, 1fr); }
-      .steps-grid, .grid-2 { grid-template-columns: 1fr; }
+      .steps-grid, .grid-2, .grid-trust { grid-template-columns: 1fr; }
       .hero { padding: 52px 0 32px; }
     }
 
@@ -384,6 +394,7 @@
       <div class="nav-actions">
         <a class="nav-link" href="#setup" data-i18n="navSetup">Easy Setup</a>
         <a class="nav-link" href="#features" data-i18n="navFeatures">Why Light</a>
+        <a class="nav-link" href="#security" data-i18n="navSecurity">Safety</a>
         <a class="nav-link" href="#faq" data-i18n="navFaq">FAQ</a>
         <a class="nav-link" href="https://github.com/MineMover/CallRelay" target="_blank" rel="noopener">GitHub</a>
         <button class="lang-toggle" id="langBtn" type="button">TR · AramaBildir</button>
@@ -478,6 +489,33 @@
       </div>
     </section>
 
+    <section id="security" class="section">
+      <h2 class="section-title" data-i18n="secTitle">Why is it safe?</h2>
+      <p class="section-sub" data-i18n="secSub">You don't have to take our word for it — every line is open, verifiable, and built with zero trust required.</p>
+      <div class="grid-trust">
+        <div class="card">
+          <h3 data-i18n="sec1Title">1. No developer server, zero telemetry</h3>
+          <p data-i18n="sec1Body">CallRelay never sends anything to the author. Alerts go straight from your old iPhone to your own 128-bit random ntfy channel (or your self-hosted server).</p>
+        </div>
+        <div class="card">
+          <h3 data-i18n="sec2Title">2. 100% open source (MIT) + SHA256</h3>
+          <p data-i18n="sec2Body">The entire project is just 3 small Objective-C files you can read in minutes. Build the .deb yourself with ./scripts/build.sh or verify the release checksum.</p>
+        </div>
+        <div class="card">
+          <h3 data-i18n="sec3Title">3. Full HTTPS/TLS verification</h3>
+          <p data-i18n="sec3Body">Plain http:// URLs are blocked and SSL verification is never disabled. Uses iOS 12's native ISRG Root X1 trust store, with optional Bearer token auth.</p>
+        </div>
+        <div class="card">
+          <h3 data-i18n="sec4Title">4. Zero-NAND &amp; 30s RAM wipe</h3>
+          <p data-i18n="sec4Body">Logging is OFF by default. Caller names and numbers are never written to flash and auto-purge from RAM 30 seconds after the call. All config files use chmod 0600.</p>
+        </div>
+        <div class="card card-wide">
+          <h3 data-i18n="sec5Title">5. Crash-safe &amp; jailbreak-safe</h3>
+          <p data-i18n="sec5Body">Every hook runs inside @try/@catch so SpringBoard won't fall into Safe Mode. Uses 0 KB idle network RAM, and Deep Sleep locks the screen without rebooting your jailbreak.</p>
+        </div>
+      </div>
+    </section>
+
     <section id="faq" class="section">
       <h2 class="section-title" data-i18n="faqTitle">Quick Questions</h2>
       <div class="faq-list">
@@ -522,6 +560,7 @@ cd CallRelay
         toggle: "TR · AramaBildir",
         navSetup: "Easy Setup",
         navFeatures: "Why Light",
+        navSecurity: "Safety",
         navFaq: "FAQ",
         eyebrow: "Open Source · iOS 12 · Free & MIT",
         heroTitle: "When your old iPhone rings, your new phone knows.",
@@ -556,6 +595,18 @@ cd CallRelay
         f3Body: "Broken power button? Tap the moon icon on your Home Screen to enable Airplane Mode + Low Power Mode, turn off Wi-Fi/BT, lock the screen, and exit (0 KB RAM). Tap again to wake up.",
         f4Title: "Private & HTTPS-Only",
         f4Body: "No public default channel, no disabled SSL checks, and optional Bearer token auth for self-hosted ntfy servers.",
+        secTitle: "Why is it safe?",
+        secSub: "You don't have to take our word for it — every line is open, verifiable, and built with zero trust required.",
+        sec1Title: "1. No developer server, zero telemetry",
+        sec1Body: "CallRelay never sends anything to the author. Alerts go straight from your old iPhone to your own 128-bit random ntfy channel (or your self-hosted server).",
+        sec2Title: "2. 100% open source (MIT) + SHA256",
+        sec2Body: "The entire project is just 3 small Objective-C files you can read in minutes. Build the .deb yourself with ./scripts/build.sh or verify the release checksum.",
+        sec3Title: "3. Full HTTPS/TLS verification",
+        sec3Body: "Plain http:// URLs are blocked and SSL verification is never disabled. Uses iOS 12's native ISRG Root X1 trust store, with optional Bearer token auth.",
+        sec4Title: "4. Zero-NAND & 30s RAM wipe",
+        sec4Body: "Logging is OFF by default. Caller names and numbers are never written to flash and auto-purge from RAM 30 seconds after the call. All config files use chmod 0600.",
+        sec5Title: "5. Crash-safe & jailbreak-safe",
+        sec5Body: "Every hook runs inside @try/@catch so SpringBoard won't fall into Safe Mode. Uses 0 KB idle network RAM, and Deep Sleep locks the screen without rebooting your jailbreak.",
         faqTitle: "Quick Questions",
         q1: "Do I need to pay or create an account?",
         a1: "No. CallRelay is free and open source (MIT). The ntfy app is also free and works without an account using a private 128-bit random URL.",
@@ -573,6 +624,7 @@ cd CallRelay
         toggle: "EN · CallRelay",
         navSetup: "Kolay Kurulum",
         navFeatures: "Neden Hafif",
+        navSecurity: "Güvenlik",
         navFaq: "SSS",
         eyebrow: "Açık Kaynak · iOS 12 · Ücretsiz & MIT",
         heroTitle: "Eski iPhone'un çaldığında, yeni telefonun anında bilsin.",
@@ -607,6 +659,18 @@ cd CallRelay
         f3Body: "Güç tuşun mu bozuk? Ana ekrandaki hilal ikonuna dokun: Uçak Modu + Düşük Güç Modu açılır, Wi-Fi/BT kapanır, ekran kilitlenir ve uygulama kapanır (0 KB RAM). Tekrar basınca her şey açılır.",
         f4Title: "Gizli & Sadece HTTPS",
         f4Body: "Herkese açık sabit kanal yoktur, SSL kontrolü asla kapatılmaz. Kendi ntfy sunucunu kullananlar için isteğe bağlı Bearer token desteği vardır.",
+        secTitle: "Neden güvenli?",
+        secSub: "Kimseye körü körüne güvenmeniz gerekmiyor — her satır açık, denetlenebilir ve sıfır güven prensibiyle yazıldı.",
+        sec1Title: "1. Geliştirici sunucusu yok, sıfır telemetri",
+        sec1Body: "AramaBildir bana veya başka bir yere hiçbir veri göndermez. Bildirim doğrudan eski iPhone'undan senin 128-bit rastgele ntfy kanalına (veya kendi sunucuna) gider.",
+        sec2Title: "2. %100 açık kaynak (MIT) + SHA256",
+        sec2Body: "Tüm proje 5 dakikada okuyabileceğin sadece 3 küçük Objective-C dosyasından oluşur. İstersen ./scripts/build.sh ile kendin derle veya SHA256 özetini doğrula.",
+        sec3Title: "3. Tam HTTPS/TLS doğrulaması",
+        sec3Body: "Düz http:// adresleri engellenir ve SSL doğrulaması asla kapatılmaz. iOS 12'nin yerleşik ISRG Root X1 deposunu kullanır; isteğe bağlı Bearer token desteği vardır.",
+        sec4Title: "4. Sıfır NAND ve 30 sn RAM temizliği",
+        sec4Body: "Loglama varsayılan kapalıdır. Arayan kişi adı ve numarası diske hiç yazılmaz, aramadan 30 saniye sonra RAM'den silinir. Tüm ayar dosyaları chmod 0600 izinlidir.",
+        sec5Title: "5. Çökme korumalı ve jailbreak dostu",
+        sec5Body: "Her hook @try/@catch içindedir; SpringBoard'u Safe Mode'a düşürmez. Boşta 0 KB ağ RAM'i harcar ve Derin Uyku jailbreak'i bozmadan ekranı kilitler.",
         faqTitle: "Sık Sorulan Sorular",
         q1: "Ücretli mi, hesap açmam gerekiyor mu?",
         a1: "Hayır. AramaBildir tamamen ücretsiz ve açık kaynaklıdır (MIT). ntfy uygulaması da ücretsizdir ve hesap açmadan çalışır.",

@@ -31,6 +31,18 @@
 
 ---
 
+## Neden Güvenli? (Kimseye Güvenmeniz Gerekmiyor)
+
+1. **Geliştirici sunucusu yok, sıfır telemetri:** AramaBildir bana veya başka bir sunucuya hiçbir veri göndermez. Bildirim doğrudan eski iPhone'undan senin 128-bit rastgele `ntfy` kanalına (veya kendi sunucuna) gider.
+2. **%100 açık kaynak (MIT) + SHA256:** Tüm proje 5 dakikada okuyabileceğin sadece 3 küçük Objective-C dosyasından (`src/*.m`) oluşur. İstersen `./scripts/build.sh` ile kendin derle veya `.sha256` özetini doğrula.
+3. **Tam HTTPS/TLS doğrulaması:** Düz `http://` adresleri reddedilir ve SSL doğrulaması asla kapatılmaz (iOS 12 yerleşik `ISRG Root X1` kök sertifikasına güvenir). İsteğe bağlı `Bearer` token desteği vardır.
+4. **Sıfır NAND ve 30 sn RAM temizliği:** Loglama varsayılan **KAPALI** (`debugLog = NO`). Arayan kişi adı ve numarası diske hiç yazılmaz; aramadan 30 saniye sonra RAM'den silinir. Tüm yerel dosyalar `chmod 0600` izinlidir.
+5. **Çökme korumalı ve jailbreak dostu:** Tüm hook'lar `@try/@catch` içindedir; `SpringBoard`'u Safe Mode'a düşürmez. Boşta 0 KB ağ RAM'i harcar ve **Derin Uyku** jailbreak'i bozmadan ekranı kilitler.
+
+Detaylı tehdit modeli için bkz. [SECURITY.md](SECURITY.md).
+
+---
+
 ## Neden Güvenli ve Çok Hafif?
 
 - **Boşta Sıfır RAM:** `SpringBoard` içinde kalıcı `NSURLSession` veya önbellek tutulmaz. Bildirim biter bitmez `finishTasksAndInvalidate` ile bellek boşaltılır.

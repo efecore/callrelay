@@ -31,6 +31,18 @@ CallRelay is an ultra-lightweight, open-source **iOS 12 jailbreak tweak** that f
 
 ---
 
+## Why Is It Safe? (No Trust Required)
+
+1. **No developer server & zero telemetry:** CallRelay never contacts any server owned by the author. Alerts go straight from your old iPhone to your own 128-bit random `ntfy` channel (or your self-hosted server).
+2. **100% open source (MIT) + SHA256:** The entire codebase is just 3 small Objective-C files (`src/*.m`). Read every line in minutes, build the `.deb` yourself with `./scripts/build.sh`, or verify the release `.sha256` checksum.
+3. **Full HTTPS/TLS verification:** Plain `http://` URLs are rejected and SSL checks are never disabled (uses iOS 12's built-in `ISRG Root X1` trust store). Optional `Authorization: Bearer` token support is included.
+4. **Zero-NAND & 30s RAM wipe:** Logging is **OFF** by default (`debugLog = NO`). Caller names and numbers are never written to flash and auto-purge from RAM 30 seconds after the call. All local files use `chmod 0600`.
+5. **Crash-safe & jailbreak-safe:** All hooks are wrapped in `@try/@catch` to prevent `SpringBoard` Safe Mode. Zero idle `NSURLSession` RAM is kept between calls, and **Deep Sleep** locks the screen without rebooting your jailbreak.
+
+For the full threat model, see [SECURITY.md](SECURITY.md).
+
+---
+
 ## Why It's Safe & Fast
 
 - **Zero Idle RAM:** No persistent `NSURLSession` or caches stay in `SpringBoard`. Every session is ephemeral and torn down immediately via `finishTasksAndInvalidate`.

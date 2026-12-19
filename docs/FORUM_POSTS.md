@@ -27,6 +27,13 @@ So I built and open-sourced **CallRelay** (MIT license):
 - **Security:** Fail-closed (no hardcoded public topic), HTTPS-only (uses iOS 12's built-in `ISRG Root X1` trust store — zero TLS bypass).
 - **Bilingual:** Auto-switches EN/TR (`CallRelay` / `AramaBildir`).
 
+### Why is it safe? (No trust required)
+1. **No developer server / zero telemetry:** Nothing is ever sent to me — alerts go straight from your device to your own 128-bit random `ntfy` URL (or your self-hosted server).
+2. **Tiny, auditable MIT codebase:** Just 3 small `.m` files in `src/`. Build the `.deb` yourself on macOS with `./scripts/build.sh` or verify the attached SHA256.
+3. **Full HTTPS/TLS verification:** Plain `http://` is rejected and SSL checks are never bypassed. Supports optional `Bearer` token auth.
+4. **Zero-NAND & 30s RAM wipe:** Logging is OFF by default, caller PII is never written to flash, dedup keys vanish from RAM after 30s, and config files are `chmod 0600`.
+5. **Crash-safe & jailbreak-safe:** All hooks are `@try/@catch` guarded (no Safe Mode loops), 0 KB idle session RAM, and Deep Sleep locks the screen without rebooting.
+
 ### Links
 - **Beginner Web Guide (2-min setup):** https://minemover.github.io/CallRelay/?lang=en
 - **Download `.deb` + SHA256:** https://github.com/MineMover/CallRelay/releases/latest
@@ -57,6 +64,13 @@ Kenarda duran **güç tuşu bozuk, iOS 12 (1 GB RAM) jailbreak'li eski iPhone 6*
   3. **Test Bildirimi Gönder** ile anlık gecikmeyi (`HTTP 200 (ms)`) görürsünüz.
 - **Güç tuşu bozuk cihazlar için tek tuş "Deep Sleep" (Derin Uyku) ikonu:** Ana ekrandaki hilal ikonuna basınca Uçak Modu + Düşük Güç Modu açılır, Wi-Fi/BT kapanır, ekran kilitlenir ve uygulama `exit(0)` ile kapanır (0 KB RAM). Tekrar basınca her şey geri açılır.
 - **Gizlilik:** Sabit herkese açık kanal yok, TLS kapatma yok (iOS 12 `ISRG Root X1`'e yerleşik güveniyor), isteğe bağlı Bearer token desteği var.
+
+### Neden güvenli? (Kimseye güvenmeniz gerekmiyor)
+1. **Geliştirici sunucusu yok, sıfır telemetri:** Bana veya üçüncü bir sunucuya hiçbir veri gitmez; bildirim doğrudan sizin 128-bit rastgele `ntfy` kanalınıza (veya kendi sunucunuza) gider.
+2. **%100 açık kaynak (MIT) + SHA256:** Tüm proje `src/` altındaki sadece 3 küçük dosyadan ibaret. İsterseniz `./scripts/build.sh` ile kendiniz derleyebilir ya da `.sha256` özetini doğrulayabilirsiniz.
+3. **Tam HTTPS/TLS doğrulaması:** Düz `http://` engellenir, SSL kontrolü asla kapatılmaz. İsteğe bağlı `Bearer` token desteği vardır.
+4. **Sıfır NAND & 30 sn RAM temizliği:** Loglama varsayılan kapalıdır; arayan adı/numarası diske yazılmaz ve 30 sn sonra RAM'den silinir. Dosya izinleri `chmod 0600`.
+5. **Çökme korumalı & jailbreak dostu:** Tüm hook'lar `@try/@catch` içinde (Safe Mode riski yok), boşta 0 KB ağ RAM'i, Derin Uyku jailbreak'i bozmadan ekranı kilitler.
 
 ### 2 Dakikada Kurulum (Sıfır Teknik Bilgi)
 1. `.deb` dosyasını indirip AirDrop ile eski iPhone'a gönderin → **Sileo** ile açıp **Kur** → **Restart SpringBoard**.
