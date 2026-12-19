@@ -35,10 +35,10 @@ So I built and open-sourced **CallRelay** (MIT license):
 5. **Crash-safe & jailbreak-safe:** All hooks are `@try/@catch` guarded (no Safe Mode loops), 0 KB idle session RAM, and Deep Sleep locks the screen without rebooting.
 
 ### Links
-- **Sileo / Zebra Repo (auto-updates!):** `https://minemover.github.io/CallRelay`
-- **Beginner Web Guide (1-tap Add to Sileo):** https://minemover.github.io/CallRelay/?lang=en
-- **Download `.deb` + SHA256:** https://github.com/MineMover/CallRelay/releases/latest
-- **Source Code (MIT):** https://github.com/MineMover/CallRelay
+- **Sileo / Zebra Repo (auto-updates!):** `https://minemover.github.io/callrelay`
+- **Beginner Web Guide (1-tap Add to Sileo):** https://minemover.github.io/callrelay/?lang=en
+- **Download `.deb` + SHA256:** https://github.com/MineMover/callrelay/releases/latest
+- **Source Code (MIT):** https://github.com/MineMover/callrelay
 
 All three `arm64` binaries compile cleanly with `-Oz -Wall -Werror` using `scripts/build.sh` on macOS. Feedback, PRs, and iOS 12 device test reports are very welcome!
 ```
@@ -74,15 +74,15 @@ Kenarda duran **güç tuşu bozuk, iOS 12 (1 GB RAM) jailbreak'li eski iPhone 6*
 5. **Çökme korumalı & jailbreak dostu:** Tüm hook'lar `@try/@catch` içinde (Safe Mode riski yok), boşta 0 KB ağ RAM'i, Derin Uyku jailbreak'i bozmadan ekranı kilitler.
 
 ### 2 Dakikada Kurulum (Sıfır Teknik Bilgi)
-1. Eski iPhone'da **Sileo → Kaynaklar → `+`** içine `https://minemover.github.io/CallRelay` ekleyin → **CallRelay** kurun → **Restart SpringBoard**. *(Tüm güncellemeler otomatik Sileo'ya düşer!)*
+1. Eski iPhone'da **Sileo → Kaynaklar → `+`** içine `https://minemover.github.io/callrelay` ekleyin → **CallRelay** kurun → **Restart SpringBoard**. *(Tüm güncellemeler otomatik Sileo'ya düşer!)*
 2. **Ayarlar → AramaBildir → Kurulum Sihirbazi**'ndan gizli topic üretin → QR kodu okutun (Safari açmaz, doğrudan kopyalatır) veya **Paylaş / AirDrop** ile yeni telefonunuza gönderin.
 3. Yeni telefonunuzda **ntfy → `+`** → topic adını yapıştırın → **Test Bildirimi Gönder**'e basın!
 
 ### Bağlantılar
-- **Sileo / Zebra Kaynağı (Otomatik Güncelleme):** `https://minemover.github.io/CallRelay`
-- **Görsel Kurulum Rehberi (Tek Tuş Sileo'ya Ekle):** https://minemover.github.io/CallRelay/?lang=tr
-- **`.deb` İndir (v1.0.2 + SHA256):** https://github.com/MineMover/CallRelay/releases/latest
-- **Açık Kaynak Kod (GitHub / MIT):** https://github.com/MineMover/CallRelay
+- **Sileo / Zebra Kaynağı (Otomatik Güncelleme):** `https://minemover.github.io/callrelay`
+- **Görsel Kurulum Rehberi (Tek Tuş Sileo'ya Ekle):** https://minemover.github.io/callrelay/?lang=tr
+- **`.deb` İndir (v1.0.2 + SHA256):** https://github.com/MineMover/callrelay/releases/latest
+- **Açık Kaynak Kod (GitHub / MIT):** https://github.com/MineMover/callrelay
 
 Geliştirmek veya incelemek isteyenler için her şey GitHub'da açık. Yorumlarınızı ve farklı iOS 12 cihaz testlerinizi beklerim!
 ```

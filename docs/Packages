@@ -8,9 +8,9 @@ Maintainer: CallRelay Contributors
 Author: CallRelay Contributors
 Section: Tweaks
 Filename: debs/CallRelay_1.0.2_iphoneos-arm.deb
-Size: 61736
-MD5sum: 3512617a95351e3c9827a6969aa24f8f
-SHA256: 84752a376dd4ecb64aaa2a7a1f23e73d81f65cb83b46687d1d7c17cb41c33bc9
-Depiction: https://minemover.github.io/CallRelay/
-Icon: https://minemover.github.io/CallRelay/CydiaIcon.png
+Size: 61728
+MD5sum: 2b572d871c9c26ad741327049940271c
+SHA256: 7437adf588f35f3e5449c634e12804d3791e8dedfa21340cc185bd14aa29010b
+Depiction: https://minemover.github.io/callrelay/
+Icon: https://minemover.github.io/callrelay/CydiaIcon.png
 
