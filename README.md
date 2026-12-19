@@ -79,6 +79,11 @@ Output: `dist/CallRelay_1.0.2_iphoneos-arm.deb`, `.sha256`, and updated Sileo/Ze
 - **`Inactive (Respring required)`:** Run `sbreload`. If AMFI/CoreTrust rejects ad-hoc `codesign`, run `ldid -S` on-device on the 3 binaries and `sbreload`.
 - **No cellular alert while ringing:** Enable **Settings → Cellular → Cellular Data Options → Enable LTE → Voice & Data** (VoLTE).
 
+## Bug Reports & Contact
+
+- **Bugs / Feature Requests / Help:** Open an issue on [GitHub Issues](https://github.com/efecore/callrelay/issues/new) with your iOS version, jailbreak name, and logs copied from **Settings → CallRelay → View Detailed Logs** *(logs never include phone numbers or secret topics)*.
+- **Security Vulnerabilities:** Please follow [SECURITY.md](SECURITY.md) (use GitHub Security Advisories privately).
+
 ## License
 
 MIT — see [LICENSE](LICENSE).

@@ -577,8 +577,16 @@
 
     <section id="build" class="section">
       <pre>git clone https://github.com/efecore/callrelay.git
-cd CallRelay
+cd callrelay
 ./scripts/build.sh</pre>
+    </section>
+
+    <section id="contact" class="section">
+      <div class="card" style="text-align: center; max-width: 760px; margin: 0 auto;">
+        <h2 style="font-size: 22px; font-weight: 700; letter-spacing: -0.015em; margin-bottom: 8px;" data-i18n="contactTitle">Found a bug or need help?</h2>
+        <p style="margin-bottom: 18px;" data-i18n="contactBody">Open an issue on GitHub with your iOS version, jailbreak name, and logs from Settings → CallRelay → View Detailed Logs (no phone numbers or secret topics are recorded).</p>
+        <a class="btn btn-primary" href="https://github.com/efecore/callrelay/issues/new" target="_blank" rel="noopener" data-i18n="contactCta">Report an Issue on GitHub</a>
+      </div>
     </section>
   </main>
 
@@ -586,6 +594,8 @@ cd CallRelay
     <div class="container">
       <span data-i18n="footer">CallRelay · Open Source MIT License · </span>
       <a href="https://github.com/efecore/callrelay" target="_blank" rel="noopener">github.com/efecore/callrelay</a>
+      <span> · </span>
+      <a href="https://github.com/efecore/callrelay/issues/new" target="_blank" rel="noopener" data-i18n="footerBug">Report Bug</a>
     </div>
   </footer>
 
@@ -654,7 +664,11 @@ cd CallRelay
         a3: "On the old iPhone, open Settings → Cellular → Cellular Data Options → Enable LTE → Voice & Data (VoLTE). Without VoLTE, 2G/3G drops internet data while the phone rings.",
         q4: "How do I build it from source on Mac?",
         a4: "Developers can clone the repo and run ./scripts/build.sh (requires Xcode Command Line Tools and python3). It compiles all three arm64 binaries with -Oz -Wall -Werror and creates dist/CallRelay_1.0.2_iphoneos-arm.deb + SHA256 + APT repo metadata.",
-        footer: "CallRelay · Open Source MIT License · "
+        contactTitle: "Found a bug or need help?",
+        contactBody: "Open an issue on GitHub with your iOS version, jailbreak name, and logs from Settings → CallRelay → View Detailed Logs (no phone numbers or secret topics are recorded).",
+        contactCta: "Report an Issue on GitHub",
+        footer: "CallRelay · Open Source MIT License · ",
+        footerBug: "Report Bug"
       },
       tr: {
         title: "AramaBildir — Eski iPhone Gelen Arama Bildirici (iOS 12)",
@@ -719,7 +733,11 @@ cd CallRelay
         a3: "Eski iPhone'da Ayarlar → Hücresel → Hücresel Veri Seçenekleri → LTE'yi Etkinleştir → Ses ve Veri (VoLTE) seçeneğini aç. VoLTE kapalıysa 2G/3G aramasında internet kısa süre kesilir.",
         q4: "Mac'te kaynak koddan nasıl derlerim?",
         a4: "Geliştiriciler repoyu klonlayıp ./scripts/build.sh çalıştırabilir (Xcode Command Line Tools ve python3 yeterli). 3 arm64 ikiliyi -Oz -Wall -Werror ile derleyip .deb + SHA256 üretir.",
-        footer: "AramaBildir (CallRelay) · Açık Kaynak MIT Lisansı · "
+        contactTitle: "Hata mı buldun veya desteğe mi ihtiyacın var?",
+        contactBody: "GitHub üzerinden iOS sürümün, jailbreak adın ve Ayarlar → AramaBildir → Detayli Loglari Gor ekranındaki loglarla birlikte bildirim açabilirsin (loglarda telefon numarası veya gizli topic yer almaz).",
+        contactCta: "GitHub'da Hata Bildir / İletişim",
+        footer: "AramaBildir (CallRelay) · Açık Kaynak MIT Lisansı · ",
+        footerBug: "Hata Bildir"
       }
     };
 

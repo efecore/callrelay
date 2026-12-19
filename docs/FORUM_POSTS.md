@@ -39,6 +39,7 @@ So I built and open-sourced **CallRelay** (MIT license):
 - **Beginner Web Guide (1-tap Add to Sileo):** https://efecore.github.io/callrelay/?lang=en
 - **Download `.deb` + SHA256:** https://github.com/efecore/callrelay/releases/latest
 - **Source Code (MIT):** https://github.com/efecore/callrelay
+- **Bug Reports / Contact:** https://github.com/efecore/callrelay/issues/new
 
 All three `arm64` binaries compile cleanly with `-Oz -Wall -Werror` using `scripts/build.sh` on macOS. Feedback, PRs, and iOS 12 device test reports are very welcome!
 ```
@@ -83,6 +84,7 @@ Kenarda duran **güç tuşu bozuk, iOS 12 (1 GB RAM) jailbreak'li eski iPhone 6*
 - **Görsel Kurulum Rehberi (Tek Tuş Sileo'ya Ekle):** https://efecore.github.io/callrelay/?lang=tr
 - **`.deb` İndir (v1.0.2 + SHA256):** https://github.com/efecore/callrelay/releases/latest
 - **Açık Kaynak Kod (GitHub / MIT):** https://github.com/efecore/callrelay
+- **Hata Bildirimi / İletişim:** https://github.com/efecore/callrelay/issues/new
 
 Geliştirmek veya incelemek isteyenler için her şey GitHub'da açık. Yorumlarınızı ve farklı iOS 12 cihaz testlerinizi beklerim!
 ```

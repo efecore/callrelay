@@ -79,6 +79,11 @@ chmod +x scripts/build.sh
 - **`Pasif (Respring gerekli)`:** `sbreload` çalıştır. AMFI/CoreTrust ad-hoc `codesign` imzasını reddederse cihazda 3 binary için `ldid -S` yapıp `sbreload` at.
 - **Wi-Fi kapalıyken hücresel aramada bildirim gelmiyor:** **Ayarlar → Hücresel → Hücresel Veri Seçenekleri → LTE'yi Etkinleştir → Ses ve Veri** (VoLTE) açık olmalı.
 
+## Hata Bildirimi ve İletişim
+
+- **Hata / Özellik İsteği / Destek:** [GitHub Issues](https://github.com/efecore/callrelay/issues/new) üzerinden iOS sürümünüz, jailbreak adınız ve **Ayarlar → AramaBildir → Detayli Loglari Gor** ekranından kopyaladığınız loglarla birlikte konu açabilirsiniz *(loglarda telefon numarası veya gizli topic yer almaz)*.
+- **Güvenlik Açıkları:** Lütfen açık issue açmadan önce [SECURITY.md](SECURITY.md) dosyasını takip edin (GitHub Security Advisories).
+
 ## Lisans
 
 MIT — bkz. [LICENSE](LICENSE).
