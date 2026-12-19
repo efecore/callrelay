@@ -2,6 +2,13 @@
 
 All notable changes to CallRelay / AramaBildir will be documented in this file.
 
+## [1.0.2] - 2026-12-19
+
+### Added
+- **Official Sileo / Zebra APT Repository (GitHub Pages):** Auto-generated `docs/Release`, `docs/Packages`, `docs/Packages.gz`, `docs/Packages.bz2`, `docs/CydiaIcon.png`, and `docs/debs/CallRelay_1.0.2_iphoneos-arm.deb` via `scripts/build.sh`. Future releases appear automatically inside Sileo & Zebra.
+- **1-Tap Add to Sileo & Zebra Buttons** on `docs/index.html` and badges in `README.md` / `README.tr.md`.
+- **Plain-Text QR Code + Share / AirDrop Button:** Setup Wizard Step 2 now encodes the plain `callrelay-...` topic name for `ntfy.sh` (so iOS Camera offers Copy instead of launching Safari) and adds a native `UIActivityViewController` **Share / AirDrop** button.
+
 ## [1.0.1] - 2026-12-19
 
 ### Added

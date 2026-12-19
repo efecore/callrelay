@@ -57,6 +57,15 @@ static NSString *crCurrentTopicURL(void) {
     return nil;
 }
 
+static NSString *crTopicShareValue(NSString *raw) {
+    if (!raw.length) return nil;
+    NSURL *url = [NSURL URLWithString:raw];
+    if (url && [url.host.lowercaseString isEqualToString:@"ntfy.sh"] && url.path.length > 1) {
+        return [url.path substringFromIndex:1];
+    }
+    return raw;
+}
+
 static BOOL crSaveTopicURL(NSString *raw) {
     NSString *trimmed = [raw stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
     NSURL *url = trimmed.length ? [NSURL URLWithString:trimmed] : nil;
@@ -470,23 +479,38 @@ static void onSetupStatusUpdated(CFNotificationCenterRef center, void *observer,
     } else if (step == 1) {
         kicker.text = CRLoc(@"STEP 2 OF 3", @"ADIM 2 / 3");
         titleLbl.text = CRLoc(@"Connect Receiver", @"Diger Cihazi Bagla");
-        bodyLbl.text = CRLoc(@"Scan this offline QR code or copy the URL, then subscribe inside the ntfy app on your primary device.",
-                             @"Bu cevrimdisi QR kodu tara veya URL'yi kopyala, ardindan ana telefonundaki ntfy uygulamasinda abone ol.");
+        bodyLbl.text = CRLoc(@"Scan this QR to copy the topic name (won't open Safari) or use AirDrop, then paste it into ntfy '+' on your main phone.",
+                             @"Bu QR kodu okutup topic adini kopyala (Safari acilmaz) veya AirDrop ile gonder; ardindan ana telefonundaki ntfy '+' ekranina yapistir.");
 
         NSString *cur = crCurrentTopicURL();
-        UIImage *qr = crGenerateQRCode(cur);
-        if (qr) {
+        NSString *shareVal = crTopicShareValue(cur);
+        UIImage *qr = crGenerateQRCode(shareVal);
+        if (qr && shareVal.length > 0) {
             UIImageView *iv = [[UIImageView alloc] initWithImage:qr];
             iv.contentMode = UIViewContentModeScaleAspectFit;
             iv.layer.magnificationFilter = kCAFilterNearest;
             iv.translatesAutoresizingMaskIntoConstraints = NO;
-            [iv.heightAnchor constraintEqualToConstant:176.0].active = YES;
+            [iv.heightAnchor constraintEqualToConstant:164.0].active = YES;
             [stack addArrangedSubview:iv];
 
-            UIButton *copyBtn = [self makePrimaryButton:CRLoc(@"Copy Topic URL", @"Topic URL'yi Kopyala") color:crAccentBlue()];
-            [copyBtn.heightAnchor constraintEqualToConstant:46.0].active = YES;
+            UILabel *topicLbl = [[UILabel alloc] init];
+            topicLbl.text = shareVal;
+            topicLbl.font = [UIFont fontWithName:@"Menlo-Regular" size:10.5] ?: [UIFont systemFontOfSize:10.5];
+            topicLbl.textColor = crSecondaryText();
+            topicLbl.textAlignment = NSTextAlignmentCenter;
+            topicLbl.numberOfLines = 2;
+            topicLbl.lineBreakMode = NSLineBreakByCharWrapping;
+            [stack addArrangedSubview:topicLbl];
+
+            UIButton *copyBtn = [self makePrimaryButton:CRLoc(@"Copy Topic Name", @"Topic Adini Kopyala") color:crAccentBlue()];
+            [copyBtn.heightAnchor constraintEqualToConstant:44.0].active = YES;
             [copyBtn addTarget:self action:@selector(copyTopicTapped) forControlEvents:UIControlEventTouchUpInside];
             [stack addArrangedSubview:copyBtn];
+
+            UIButton *shareBtn = [self makeSecondaryButton:CRLoc(@"Share / AirDrop", @"Paylas / AirDrop")];
+            [shareBtn.heightAnchor constraintEqualToConstant:42.0].active = YES;
+            [shareBtn addTarget:self action:@selector(shareTopicTapped) forControlEvents:UIControlEventTouchUpInside];
+            [stack addArrangedSubview:shareBtn];
         } else {
             UILabel *warn = [[UILabel alloc] init];
             warn.text = CRLoc(@"Go back to Step 1 and create a topic first.", @"Once Adim 1'e donup bir topic olustur.");
@@ -631,16 +655,28 @@ static void onSetupStatusUpdated(CFNotificationCenterRef center, void *observer,
 }
 
 - (void)copyTopicTapped {
-    NSString *cur = crCurrentTopicURL();
-    if (cur) {
-        [UIPasteboard generalPasteboard].string = cur;
+    NSString *shareVal = crTopicShareValue(crCurrentTopicURL());
+    if (shareVal.length > 0) {
+        [UIPasteboard generalPasteboard].string = shareVal;
         [[UINotificationFeedbackGenerator new] notificationOccurred:UINotificationFeedbackTypeSuccess];
         UIAlertController *ac = [UIAlertController alertControllerWithTitle:CRLoc(@"Copied", @"Kopyalandi")
-                                                                    message:cur
+                                                                    message:[NSString stringWithFormat:CRLoc(@"Paste this into ntfy '+':\n\n%@", @"ntfy '+' ekranina yapistir:\n\n%@"), shareVal]
                                                              preferredStyle:UIAlertControllerStyleAlert];
         [ac addAction:[UIAlertAction actionWithTitle:CRLoc(@"OK", @"Tamam") style:UIAlertActionStyleDefault handler:nil]];
         [self presentViewController:ac animated:YES completion:nil];
     }
+}
+
+- (void)shareTopicTapped {
+    NSString *shareVal = crTopicShareValue(crCurrentTopicURL());
+    if (!shareVal.length) return;
+    UIActivityViewController *avc = [[UIActivityViewController alloc] initWithActivityItems:@[shareVal] applicationActivities:nil];
+    if (avc.popoverPresentationController) {
+        avc.popoverPresentationController.sourceView = self.view;
+        avc.popoverPresentationController.sourceRect = CGRectMake(CGRectGetMidX(self.view.bounds), CGRectGetMidY(self.view.bounds), 1, 1);
+        avc.popoverPresentationController.permittedArrowDirections = 0;
+    }
+    [self presentViewController:avc animated:YES completion:nil];
 }
 
 - (void)sendWizardTestTapped {
@@ -816,7 +852,7 @@ static void onStatusUpdated(CFNotificationCenterRef center, void *observer, CFSt
     if ([crLoadPrefs()[@"deepSleep"] boolValue]) return CRLoc(@"Deep Sleep", @"Derin Uyku");
     BOOL enabled = [[self getEnabled:nil] boolValue];
     if (!enabled) return CRLoc(@"Disabled", @"Kapali");
-    return [NSString stringWithFormat:CRLoc(@"Active (v%@)", @"Aktif (v%@)"), st[@"version"] ?: @"1.0.1"];
+    return [NSString stringWithFormat:CRLoc(@"Active (v%@)", @"Aktif (v%@)"), st[@"version"] ?: @"1.0.2"];
 }
 
 - (id)getLoadedAt:(PSSpecifier *)spec {

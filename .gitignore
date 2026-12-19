@@ -1,6 +1,7 @@
 build/
 dist/
 *.deb
+!docs/debs/*.deb
 *.sha256
 *.tar.xz
 .DS_Store

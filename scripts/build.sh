@@ -8,7 +8,7 @@ DIST="$ROOT/dist"
 PKG="$BUILD/pkg"
 DEB="$BUILD/deb"
 APP="$PKG/Applications/CallRelaySleep.app"
-VERSION="${VERSION:-1.0.1}"
+VERSION="${VERSION:-1.0.2}"
 DEB_NAME="CallRelay_${VERSION}_iphoneos-arm.deb"
 
 SDK_URL="https://github.com/theos/sdks/releases/download/master-146e41f/iPhoneOS12.4.sdk.tar.xz"
@@ -251,3 +251,74 @@ ar -rcS "$DIST/$DEB_NAME" debian-binary control.tar.gz data.tar.gz
 echo "[+] Built: $DIST/$DEB_NAME"
 ls -lh "$DIST/$DEB_NAME" "$DIST/$DEB_NAME.sha256"
 cat "$DIST/$DEB_NAME.sha256"
+
+echo "[*] Generating Sileo / Zebra APT repository metadata in docs/..."
+DOCS="$ROOT/docs"
+mkdir -p "$DOCS/debs"
+rm -f "$DOCS"/debs/*.deb
+cp "$DIST/$DEB_NAME" "$DOCS/debs/$DEB_NAME"
+cp "$APP/Icon@2x.png" "$DOCS/CydiaIcon.png"
+
+python3 - "$DOCS" "$DEB/DEBIAN/control" "$DEB_NAME" << 'PYEOF'
+import bz2, gzip, hashlib, os, sys
+
+docs, control_path, deb_name = sys.argv[1], sys.argv[2], sys.argv[3]
+deb_path = os.path.join(docs, "debs", deb_name)
+with open(deb_path, "rb") as f:
+    deb_bytes = f.read()
+
+deb_size = len(deb_bytes)
+deb_md5 = hashlib.md5(deb_bytes).hexdigest()
+deb_sha256 = hashlib.sha256(deb_bytes).hexdigest()
+
+with open(control_path, "r", encoding="utf-8") as f:
+    control = f.read().strip()
+
+packages = (
+    f"{control}\n"
+    f"Filename: debs/{deb_name}\n"
+    f"Size: {deb_size}\n"
+    f"MD5sum: {deb_md5}\n"
+    f"SHA256: {deb_sha256}\n"
+    f"Depiction: https://minemover.github.io/CallRelay/\n"
+    f"Icon: https://minemover.github.io/CallRelay/CydiaIcon.png\n"
+    f"\n"
+).encode("utf-8")
+
+pkg_plain = os.path.join(docs, "Packages")
+pkg_gz = os.path.join(docs, "Packages.gz")
+pkg_bz2 = os.path.join(docs, "Packages.bz2")
+
+with open(pkg_plain, "wb") as f:
+    f.write(packages)
+with gzip.open(pkg_gz, "wb", compresslevel=9) as f:
+    f.write(packages)
+with bz2.open(pkg_bz2, "wb", compresslevel=9) as f:
+    f.write(packages)
+
+md5_lines = []
+sha256_lines = []
+for name in ("Packages", "Packages.gz", "Packages.bz2"):
+    with open(os.path.join(docs, name), "rb") as f:
+        data = f.read()
+    md5_lines.append(f" {hashlib.md5(data).hexdigest()} {len(data)} {name}")
+    sha256_lines.append(f" {hashlib.sha256(data).hexdigest()} {len(data)} {name}")
+
+release = (
+    "Origin: CallRelay\n"
+    "Label: CallRelay\n"
+    "Suite: stable\n"
+    "Version: 1.0\n"
+    "Codename: ios\n"
+    "Architectures: iphoneos-arm\n"
+    "Components: main\n"
+    "Description: CallRelay / AramaBildir official Sileo & Zebra repository\n"
+    "MD5Sum:\n" + "\n".join(md5_lines) + "\n"
+    "SHA256:\n" + "\n".join(sha256_lines) + "\n"
+)
+
+with open(os.path.join(docs, "Release"), "w", encoding="utf-8") as f:
+    f.write(release)
+
+print("[+] APT repo metadata updated:", docs)
+PYEOF

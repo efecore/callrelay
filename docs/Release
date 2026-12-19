@@ -1,0 +1,16 @@
+Origin: CallRelay
+Label: CallRelay
+Suite: stable
+Version: 1.0
+Codename: ios
+Architectures: iphoneos-arm
+Components: main
+Description: CallRelay / AramaBildir official Sileo & Zebra repository
+MD5Sum:
+ 136a6121f070992bce3aeb8509d6a71e 704 Packages
+ 9b338f16ea595aa064030dadbeef1916 473 Packages.gz
+ 946323f2fd4d18752e78e66be675b72a 535 Packages.bz2
+SHA256:
+ 3d4b4e35f77192f90225f65e02be4479e7cd7571eab84c3864bb6a132738212e 704 Packages
+ ae984ca08c8bba2b97e18a58251a169b0278520aec96c76cde6e7ea22eb160c9 473 Packages.gz
+ 5799d3a0b4ab433f5b2985dcb10a5bca61207f5ff5324116b7e16976dc76be7d 535 Packages.bz2

@@ -2,7 +2,8 @@
 
 [![Platform](https://img.shields.io/badge/platform-iOS%2012%20(arm64)-0071e3.svg)](#çok-basit-kurulum-2-dakika)
 [![License](https://img.shields.io/badge/license-MIT-22a853.svg)](LICENSE)
-[![Release](https://img.shields.io/badge/release-v1.0.1-0a84ff.svg)](https://github.com/MineMover/CallRelay/releases/latest)
+[![Release](https://img.shields.io/badge/release-v1.0.2-0a84ff.svg)](https://github.com/MineMover/CallRelay/releases/latest)
+[![Sileo Repo](https://img.shields.io/badge/Sileo%20Repo-Kayna%C4%9F%C4%B1%20Ekle-1d9a4a.svg)](sileo://source/https://minemover.github.io/CallRelay)
 
 [English Documentation (CallRelay)](README.md) · [Web Rehberi (TR)](https://minemover.github.io/CallRelay/?lang=tr) · [Web Guide (EN)](https://minemover.github.io/CallRelay/?lang=en) · [Forum Tanıtım Metinleri](docs/FORUM_POSTS.md)
 
@@ -17,15 +18,17 @@
 1. **Sadece ne lazım?**
    - Eski **iOS 12** iPhone (jailbreak'li, **Sileo** veya **Zebra** kurulu).
    - Yeni telefonun (iPhone veya Android) + App Store / Google Play'den ücretsiz **ntfy** uygulaması. *(Hesap açmana gerek yok.)*
-2. **Paketi eski iPhone'a kur:**
-   - [GitHub Releases](https://github.com/MineMover/CallRelay/releases/latest) sayfasından `CallRelay_1.0.1_iphoneos-arm.deb` dosyasını indir.
-   - AirDrop ile eski iPhone'a gönder → dosyaya dokun → **Sileo** ile aç → **Kur** → **Restart SpringBoard**.
+2. **Sileo / Zebra Kaynağından Kur (Otomatik Güncellemeli!):**
+   - **Sileo** veya **Zebra** → **Kaynaklar → `+`** kısmına şunu ekle: `https://minemover.github.io/CallRelay` *(veya [web rehberinde](https://minemover.github.io/CallRelay/?lang=tr) **Sileo'ya Ekle**'ye bas)*.
+   - **CallRelay** paketini kur → **Restart SpringBoard**. *(Yeni güncellemeler direkt Sileo'ya düşer!)*
+   - *(Manuel alternatif: [GitHub Releases](https://github.com/MineMover/CallRelay/releases/latest) üzerinden `CallRelay_1.0.2_iphoneos-arm.deb` indir.)*
 3. **Kurulum Sihirbazı'nı aç:**
-   - Eski iPhone'da **Ayarlar → AramaBildir** *(İngilizce cihazda CallRelay)* → **Kurulum Sihirbazı (QR & Test)**.
-   - **128-bit Rastgele Topic Oluştur** butonuna bas → **İleri** de. Ekranda QR kod çıkacak.
-4. **Okut ve Test Et:**
-   - Yeni telefonundaki **ntfy** uygulamasını aç → **`+`** butonuna bas → kopyalanan linki yapıştır (veya QR kodu okut).
-   - Eski iPhone'da **Test Bildirimi Gönder** butonuna bas. Yeni telefonuna bildirim düştüyse bitti!
+   - Eski iPhone'da **Ayarlar → CallRelay** *(Türkçe başlık: **AramaBildir**)* → **Kurulum Sihirbazi (QR & Test)**.
+   - **128-bit Rastgele Topic Olustur** → **Ileri**. Ekranda düz metin QR kod (`callrelay-...`) ve **Paylas / AirDrop** butonu çıkacak.
+4. **Kopyala ve Test Et:**
+   - QR kodu kamerayla okut *(Safari açmaz, doğrudan Kopyala çıkarır)* veya **Paylas / AirDrop** ile yeni telefonuna gönder.
+   - Yeni telefonundaki **ntfy** uygulamasında **`+`** → topic adını yapıştır → **Subscribe**.
+   - Eski iPhone'da **Test Bildirimi Gonder** butonuna bas — bildirim düştüyse bitti!
 
 > **Güç tuşun bozuk mu?** Kurulumla birlikte ana ekrana hilal simgeli **Deep Sleep** ikonu eklenir. Dokununca Uçak Modu + Düşük Güç Modu açılır, Wi-Fi/BT/AramaBildir kapanır, ekran kilitlenir ve uygulama kapanır (**0 KB RAM**). Tekrar dokununca Normal Mod'a döner.
 
@@ -69,7 +72,7 @@ chmod +x scripts/build.sh
 ./scripts/build.sh
 ```
 
-Çıktı: `dist/CallRelay_1.0.1_iphoneos-arm.deb` ve `.sha256` (`-Oz -Wall -Werror`, sabit iOS 12.4 SDK, GNU tar `0:0`, `ar -rcS`).
+Çıktı: `dist/CallRelay_1.0.2_iphoneos-arm.deb`, `.sha256` ve `docs/` altında güncel Sileo/Zebra repo dosyaları (`-Oz -Wall -Werror`, sabit iOS 12.4 SDK, GNU tar `0:0`, `ar -rcS`).
 
 ## Sorun Giderme
 

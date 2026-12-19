@@ -410,8 +410,9 @@
         CallRelay forwards incoming caller name and phone number from a jailbroken iOS 12 device to your main phone (iPhone or Android) in milliseconds — zero idle RAM, no coding needed, and a one-tap Deep Sleep button.
       </p>
       <div class="cta-row">
-        <a class="btn btn-primary" href="https://github.com/MineMover/CallRelay/releases/latest" target="_blank" rel="noopener" data-i18n="ctaDownload">Download v1.0.1 (.deb)</a>
-        <a class="btn btn-secondary" href="#setup" data-i18n="ctaGuide">2-Minute Setup Guide</a>
+        <a class="btn btn-primary" href="sileo://source/https://minemover.github.io/CallRelay" data-i18n="ctaSileo">Add to Sileo</a>
+        <a class="btn btn-secondary" href="zbra://sources/add/https://minemover.github.io/CallRelay" data-i18n="ctaZebra">Add to Zebra</a>
+        <a class="btn btn-secondary" href="https://github.com/MineMover/CallRelay/releases/latest" target="_blank" rel="noopener" data-i18n="ctaDownload">Download v1.0.2 (.deb)</a>
       </div>
     </section>
 
@@ -447,20 +448,20 @@
         </div>
         <div class="step-box">
           <div class="step-num">2</div>
-          <h3 data-i18n="s2Title">Install the file on old iPhone</h3>
-          <p data-i18n="s2Body">Tap "Download v1.0.1 (.deb)" above. Send that file to your old iPhone (AirDrop is easiest). Tap it, open with Sileo, hit Install, then tap Restart SpringBoard.</p>
+          <h3 data-i18n="s2Title">Add Sileo Repo &amp; Install</h3>
+          <p data-i18n="s2Body">On your old iPhone, tap "Add to Sileo" above (or add https://minemover.github.io/CallRelay in Sileo → Sources). Install CallRelay and tap Restart SpringBoard. Future updates appear right inside Sileo!</p>
           <div class="step-tip" data-i18n="s2Tip">A "Deep Sleep" moon icon appears on your Home Screen automatically.</div>
         </div>
         <div class="step-box">
           <div class="step-num">3</div>
           <h3 data-i18n="s3Title">Tap the Setup Wizard</h3>
-          <p data-i18n="s3Body">On your old iPhone, open Settings → CallRelay → Setup Wizard (QR &amp; Test). Tap "Generate 128-bit Topic", then tap Continue. A QR code will appear on screen.</p>
+          <p data-i18n="s3Body">On your old iPhone, open Settings → CallRelay → Setup Wizard (QR &amp; Test). Tap "Generate 128-bit Topic", then tap Continue. A plain-text QR code and AirDrop button appear.</p>
           <div class="step-tip" data-i18n="s3Tip">The secret channel is created offline on your phone (chmod 0600).</div>
         </div>
         <div class="step-box">
           <div class="step-num">4</div>
-          <h3 data-i18n="s4Title">Scan QR &amp; tap Test</h3>
-          <p data-i18n="s4Body">Open the ntfy app on your main phone, tap "+", and paste the copied link (or scan the QR code). Back on the old iPhone, tap "Send Test Notification". If your main phone buzzes, you're done!</p>
+          <h3 data-i18n="s4Title">Copy Topic &amp; Tap Test</h3>
+          <p data-i18n="s4Body">Scan the QR code (your Camera offers Copy without opening Safari) or tap Share / AirDrop to send the topic name to your main phone. Open ntfy → "+" → paste the topic name → Subscribe. Then tap "Send Test Notification"!</p>
           <div class="step-tip" data-i18n="s4Tip">Calls now arrive instantly — even when the screen is locked or DND is on.</div>
         </div>
       </div>
@@ -533,7 +534,7 @@
         </details>
         <details>
           <summary data-i18n="q4">How do I build it from source on Mac?</summary>
-          <p data-i18n="a4">Developers can clone the repo and run ./scripts/build.sh (requires Xcode Command Line Tools and python3). It compiles all three arm64 binaries with -Oz -Wall -Werror and creates dist/CallRelay_1.0.1_iphoneos-arm.deb + SHA256.</p>
+          <p data-i18n="a4">Developers can clone the repo and run ./scripts/build.sh (requires Xcode Command Line Tools and python3). It compiles all three arm64 binaries with -Oz -Wall -Werror and creates dist/CallRelay_1.0.2_iphoneos-arm.deb + SHA256 + APT repo metadata.</p>
         </details>
       </div>
     </section>
@@ -565,8 +566,9 @@ cd CallRelay
         eyebrow: "Open Source · iOS 12 · Free & MIT",
         heroTitle: "When your old iPhone rings, your new phone knows.",
         heroSub: "CallRelay forwards incoming caller name and phone number from a jailbroken iOS 12 device to your main phone (iPhone or Android) in milliseconds — zero idle RAM, no coding needed, and a one-tap Deep Sleep button.",
-        ctaDownload: "Download v1.0.1 (.deb)",
-        ctaGuide: "2-Minute Setup Guide",
+        ctaSileo: "Add to Sileo",
+        ctaZebra: "Add to Zebra",
+        ctaDownload: "Download v1.0.2 (.deb)",
         mRam: "Idle Network RAM",
         mNand: "Saved to Disk (Default)",
         mEntropy: "Private Random Channel",
@@ -576,14 +578,14 @@ cd CallRelay
         s1Title: "What you need",
         s1Body: "Your old iPhone running iOS 12 with jailbreak (Sileo or Zebra), plus your main phone (iPhone or Android) with the free ntfy app installed from the App Store or Google Play.",
         s1Tip: "No account or signup required on ntfy.",
-        s2Title: "Install the file on old iPhone",
-        s2Body: "Tap \"Download v1.0.1 (.deb)\" above. Send that file to your old iPhone (AirDrop is easiest). Tap it, open with Sileo, hit Install, then tap Restart SpringBoard.",
+        s2Title: "Add Sileo Repo & Install",
+        s2Body: "On your old iPhone, tap \"Add to Sileo\" above (or add https://minemover.github.io/CallRelay in Sileo → Sources). Install CallRelay and tap Restart SpringBoard. Future updates appear right inside Sileo!",
         s2Tip: "A \"Deep Sleep\" moon icon appears on your Home Screen automatically.",
         s3Title: "Tap the Setup Wizard",
-        s3Body: "On your old iPhone, open Settings → CallRelay → Setup Wizard (QR & Test). Tap \"Generate 128-bit Topic\", then tap Continue. A QR code will appear on screen.",
+        s3Body: "On your old iPhone, open Settings → CallRelay → Setup Wizard (QR & Test). Tap \"Generate 128-bit Topic\", then tap Continue. A plain-text QR code and AirDrop button appear.",
         s3Tip: "The secret channel is created offline on your phone (chmod 0600).",
-        s4Title: "Scan QR & tap Test",
-        s4Body: "Open the ntfy app on your main phone, tap \"+\", and paste the copied link (or scan the QR code). Back on the old iPhone, tap \"Send Test Notification\". If your main phone buzzes, you're done!",
+        s4Title: "Copy Topic & Tap Test",
+        s4Body: "Scan the QR code (your Camera offers Copy without opening Safari) or tap Share / AirDrop to send the topic name to your main phone. Open ntfy → \"+\" → paste the topic name → Subscribe. Then tap \"Send Test Notification\"!",
         s4Tip: "Calls now arrive instantly — even when the screen is locked or DND is on.",
         featTitle: "Built for old 1 GB RAM phones.",
         featSub: "Fast, quiet, and disappears from memory the millisecond its job is done.",
@@ -615,7 +617,7 @@ cd CallRelay
         q3: "Why didn't I get a cellular alert when I turned Wi-Fi off?",
         a3: "On the old iPhone, open Settings → Cellular → Cellular Data Options → Enable LTE → Voice & Data (VoLTE). Without VoLTE, 2G/3G drops internet data while the phone rings.",
         q4: "How do I build it from source on Mac?",
-        a4: "Developers can clone the repo and run ./scripts/build.sh (requires Xcode Command Line Tools and python3). It compiles all three arm64 binaries with -Oz -Wall -Werror and creates dist/CallRelay_1.0.1_iphoneos-arm.deb + SHA256.",
+        a4: "Developers can clone the repo and run ./scripts/build.sh (requires Xcode Command Line Tools and python3). It compiles all three arm64 binaries with -Oz -Wall -Werror and creates dist/CallRelay_1.0.2_iphoneos-arm.deb + SHA256 + APT repo metadata.",
         footer: "CallRelay · Open Source MIT License · "
       },
       tr: {
@@ -629,8 +631,9 @@ cd CallRelay
         eyebrow: "Açık Kaynak · iOS 12 · Ücretsiz & MIT",
         heroTitle: "Eski iPhone'un çaldığında, yeni telefonun anında bilsin.",
         heroSub: "AramaBildir (global adı: CallRelay), jailbreak'li iOS 12 cihazına gelen kişi adını ve numarasını anında yeni telefonuna (iPhone veya Android) bildirir — boşta sıfır RAM, kod yazma derdi yok ve tek tuş Derin Uyku butonu.",
-        ctaDownload: "v1.0.1 İndir (.deb)",
-        ctaGuide: "2 Dakikada Kurulum Rehberi",
+        ctaSileo: "Sileo'ya Ekle",
+        ctaZebra: "Zebra'ya Ekle",
+        ctaDownload: "v1.0.2 İndir (.deb)",
         mRam: "Boşta Ağ RAM Yükü",
         mNand: "Diske Yazılan (Varsayılan)",
         mEntropy: "Gizli Rastgele Kanal",
@@ -640,14 +643,14 @@ cd CallRelay
         s1Title: "Ne lazım?",
         s1Body: "Sadece iki şey: Jailbreak'li eski iPhone'un (iOS 12, Sileo veya Zebra kurulu) ve yeni telefonun (iPhone veya Android). Yeni telefonuna App Store / Google Play'den ücretsiz ntfy uygulamasını indir.",
         s1Tip: "ntfy uygulamasında üye olmana bile gerek yok.",
-        s2Title: "Dosyayı eski iPhone'a kur",
-        s2Body: "Yukarıdaki \"v1.0.1 İndir (.deb)\" butonuna bas. İnen dosyayı AirDrop ile eski iPhone'a gönder. Dosyaya dokun → Sileo ile aç → Kur → Restart SpringBoard de.",
+        s2Title: "Sileo Kaynağını Ekle & Kur",
+        s2Body: "Eski iPhone'dan yukarıdaki \"Sileo'ya Ekle\" butonuna bas (veya Sileo → Kaynaklar → + kısmına https://minemover.github.io/CallRelay yaz). AramaBildir/CallRelay'i kur ve Restart SpringBoard de. Bundan sonraki güncellemeler direkt Sileo'ya düşer!",
         s2Tip: "Ana ekrana kendiliğinden hilal simgeli \"Deep Sleep\" (Derin Uyku) ikonu gelir.",
         s3Title: "Kurulum Sihirbazı'na bas",
-        s3Body: "Eski iPhone'da Ayarlar → AramaBildir (İngilizce cihazda CallRelay) menüsüne gir → \"Kurulum Sihirbazı\" butonuna bas. \"128-bit Rastgele Topic Oluştur\" tuşuna basıp \"İleri\" de. Ekranda kocaman bir QR kod çıkacak.",
+        s3Body: "Eski iPhone'da Ayarlar → CallRelay (Türkçe başlık: AramaBildir) menüsüne gir → \"Kurulum Sihirbazi\" butonuna bas. \"128-bit Rastgele Topic Olustur\" tuşuna basıp \"Ileri\" de. Ekranda QR kod ve AirDrop butonu çıkacak.",
         s3Tip: "Gizli kanal tamamen telefonunda üretilir (chmod 0600), kimse göremez.",
-        s4Title: "QR okut & Test'e bas",
-        s4Body: "Yeni telefonunda ntfy uygulamasını aç → \"+\" butonuna bas → kopyalanan linki yapıştır (veya QR kodu okut). Eski iPhone'da \"Test Bildirimi Gönder\" butonuna bas. Yeni telefonuna bildirim düştüyse hayırlı olsun, bitti!",
+        s4Title: "Topic'i Kopyala & Test'e bas",
+        s4Body: "QR kodu kamerayla okut (Safari açmaz, doğrudan Kopyala çıkarır) veya \"Paylas / AirDrop\" ile yeni telefonuna gönder. Yeni telefonunda ntfy → \"+\" → topic adını yapıştır → Subscribe. Sonra eski iPhone'da \"Test Bildirimi Gonder\" butonuna bas!",
         s4Tip: "Artık ekran kilitli ya da Rahatsız Etme açık olsa bile aramalar anında düşer.",
         featTitle: "1 GB RAM'li eski telefonlar için yapıldı.",
         featSub: "İşi bitince milisaniyede bellekten silinir, telefonu hiç yormaz.",

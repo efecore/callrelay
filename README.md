@@ -2,7 +2,8 @@
 
 [![Platform](https://img.shields.io/badge/platform-iOS%2012%20(arm64)-0071e3.svg)](#super-easy-setup-2-minutes)
 [![License](https://img.shields.io/badge/license-MIT-22a853.svg)](LICENSE)
-[![Release](https://img.shields.io/badge/release-v1.0.1-0a84ff.svg)](https://github.com/MineMover/CallRelay/releases/latest)
+[![Release](https://img.shields.io/badge/release-v1.0.2-0a84ff.svg)](https://github.com/MineMover/CallRelay/releases/latest)
+[![Sileo Repo](https://img.shields.io/badge/Sileo%20Repo-Add%20Source-1d9a4a.svg)](sileo://source/https://minemover.github.io/CallRelay)
 
 [Türkçe Rehber (AramaBildir)](README.tr.md) · [Interactive Web Guide (EN)](https://minemover.github.io/CallRelay/?lang=en) · [Web Rehberi (TR)](https://minemover.github.io/CallRelay/?lang=tr) · [Forum Launch Posts](docs/FORUM_POSTS.md)
 
@@ -17,14 +18,16 @@ CallRelay is an ultra-lightweight, open-source **iOS 12 jailbreak tweak** that f
 1. **What you need:**
    - Your old jailbroken **iOS 12** iPhone (with Sileo or Zebra).
    - Your main phone (iPhone or Android) with the free **ntfy** app installed. *(No account needed.)*
-2. **Install the package:**
-   - Download `CallRelay_1.0.1_iphoneos-arm.deb` from [GitHub Releases](https://github.com/MineMover/CallRelay/releases/latest).
-   - Send it to your old iPhone (AirDrop is easiest). Tap it → open in **Sileo** → **Install** → **Restart SpringBoard**.
+2. **Install via Sileo / Zebra Repo (Automatic Updates!):**
+   - Add this source URL to **Sileo** or **Zebra**: `https://minemover.github.io/CallRelay` *(or tap **Add to Sileo** on the [web guide](https://minemover.github.io/CallRelay/?lang=en))*.
+   - Install **CallRelay** → **Restart SpringBoard**. *(Future updates appear automatically in Sileo!)*
+   - *(Manual alternative: download `CallRelay_1.0.2_iphoneos-arm.deb` from [GitHub Releases](https://github.com/MineMover/CallRelay/releases/latest).)*
 3. **Run the Setup Wizard:**
    - Open **Settings → CallRelay → Setup Wizard (QR & Test)**.
-   - Tap **Generate 128-bit Topic**, then tap **Continue**. A private QR code appears.
-4. **Pair & Test:**
-   - Open **ntfy** on your main phone → tap **`+`** → paste the copied link (or scan the QR code).
+   - Tap **Generate 128-bit Topic**, then tap **Continue**. A plain-text QR code (`callrelay-...`) and **Share / AirDrop** button appear.
+4. **Copy Topic Name & Test:**
+   - Scan the QR code (Camera offers **Copy** without opening Safari) or tap **Share / AirDrop** to send the topic name to your main phone.
+   - Open **ntfy** on your main phone → tap **`+`** → paste the topic name → **Subscribe**.
    - Back on the old iPhone, tap **Send Test Notification**. If your main phone buzzes, you're done!
 
 > **Tip (Broken Power Button):** A moon icon named **Deep Sleep** is added to your Home Screen. Tap it to enable Airplane Mode + Low Power Mode, disable Wi-Fi/BT/CallRelay, lock the screen, and exit immediately (**0 KB RAM**). Tap again to restore Normal Mode.
@@ -69,7 +72,7 @@ chmod +x scripts/build.sh
 ./scripts/build.sh
 ```
 
-Output: `dist/CallRelay_1.0.1_iphoneos-arm.deb` and `.sha256` (compiled with `-Oz -Wall -Werror`, pinned iOS 12.4 SDK, GNU tar `0:0`, `ar -rcS`).
+Output: `dist/CallRelay_1.0.2_iphoneos-arm.deb`, `.sha256`, and updated Sileo/Zebra APT metadata in `docs/` (`-Oz -Wall -Werror`, pinned iOS 12.4 SDK, GNU tar `0:0`, `ar -rcS`).
 
 ## Troubleshooting
 

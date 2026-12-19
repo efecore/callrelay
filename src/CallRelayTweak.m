@@ -10,7 +10,7 @@ static NSString *const kPrefsPath  = @"/var/mobile/Library/Preferences/com.callr
 static NSString *const kStatusPath = @"/var/mobile/Library/Preferences/com.callrelay.tweak.status.plist";
 static NSString *const kLogPath    = @"/var/mobile/Library/Preferences/com.callrelay.tweak.log";
 static NSString *const kTopicPath  = @"/var/mobile/Library/Preferences/com.callrelay.topic.txt";
-static NSString *const kVersion    = @"1.0.1";
+static NSString *const kVersion    = @"1.0.2";
 
 static NSMutableSet *gSentCalls = nil;
 static NSObject *gSentLock = nil;
