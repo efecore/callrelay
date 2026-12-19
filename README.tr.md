@@ -2,10 +2,10 @@
 
 [![Platform](https://img.shields.io/badge/platform-iOS%2012%20(arm64)-0071e3.svg)](#çok-basit-kurulum-2-dakika)
 [![License](https://img.shields.io/badge/license-MIT-22a853.svg)](LICENSE)
-[![Release](https://img.shields.io/badge/release-v1.0.2-0a84ff.svg)](https://github.com/MineMover/callrelay/releases/latest)
-[![Sileo Repo](https://img.shields.io/badge/Sileo%20Repo-Kayna%C4%9F%C4%B1%20Ekle-1d9a4a.svg)](sileo://source/https://minemover.github.io/callrelay)
+[![Release](https://img.shields.io/badge/release-v1.0.2-0a84ff.svg)](https://github.com/efecore/callrelay/releases/latest)
+[![Sileo Repo](https://img.shields.io/badge/Sileo%20Repo-Kayna%C4%9F%C4%B1%20Ekle-1d9a4a.svg)](sileo://source/https://efecore.github.io/callrelay)
 
-[English Documentation (CallRelay)](README.md) · [Web Rehberi (TR)](https://minemover.github.io/callrelay/?lang=tr) · [Web Guide (EN)](https://minemover.github.io/callrelay/?lang=en) · [Forum Tanıtım Metinleri](docs/FORUM_POSTS.md)
+[English Documentation (CallRelay)](README.md) · [Web Rehberi (TR)](https://efecore.github.io/callrelay/?lang=tr) · [Web Guide (EN)](https://efecore.github.io/callrelay/?lang=en) · [Forum Tanıtım Metinleri](docs/FORUM_POSTS.md)
 
 **Eski iPhone'un çaldığında, yeni telefonun anında bilsin.**
 
@@ -19,9 +19,9 @@
    - Eski **iOS 12** iPhone (jailbreak'li, **Sileo** veya **Zebra** kurulu).
    - Yeni telefonun (iPhone veya Android) + App Store / Google Play'den ücretsiz **ntfy** uygulaması. *(Hesap açmana gerek yok.)*
 2. **Sileo / Zebra Kaynağından Kur (Otomatik Güncellemeli!):**
-   - **Sileo** veya **Zebra** → **Kaynaklar → `+`** kısmına şunu ekle: `https://minemover.github.io/callrelay` *(veya [web rehberinde](https://minemover.github.io/callrelay/?lang=tr) **Sileo'ya Ekle**'ye bas)*.
+   - **Sileo** veya **Zebra** → **Kaynaklar → `+`** kısmına şunu ekle: `https://efecore.github.io/callrelay` *(veya [web rehberinde](https://efecore.github.io/callrelay/?lang=tr) **Sileo'ya Ekle**'ye bas)*.
    - **CallRelay** paketini kur → **Restart SpringBoard**. *(Yeni güncellemeler direkt Sileo'ya düşer!)*
-   - *(Manuel alternatif: [GitHub Releases](https://github.com/MineMover/callrelay/releases/latest) üzerinden `CallRelay_1.0.2_iphoneos-arm.deb` indir.)*
+   - *(Manuel alternatif: [GitHub Releases](https://github.com/efecore/callrelay/releases/latest) üzerinden `CallRelay_1.0.2_iphoneos-arm.deb` indir.)*
 3. **Kurulum Sihirbazı'nı aç:**
    - Eski iPhone'da **Ayarlar → CallRelay** *(Türkçe başlık: **AramaBildir**)* → **Kurulum Sihirbazi (QR & Test)**.
    - **128-bit Rastgele Topic Olustur** → **Ileri**. Ekranda düz metin QR kod (`callrelay-...`) ve **Paylas / AirDrop** butonu çıkacak.

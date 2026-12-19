@@ -280,8 +280,8 @@ packages = (
     f"Size: {deb_size}\n"
     f"MD5sum: {deb_md5}\n"
     f"SHA256: {deb_sha256}\n"
-    f"Depiction: https://minemover.github.io/callrelay/\n"
-    f"Icon: https://minemover.github.io/callrelay/CydiaIcon.png\n"
+    f"Depiction: https://efecore.github.io/callrelay/\n"
+    f"Icon: https://efecore.github.io/callrelay/CydiaIcon.png\n"
     f"\n"
 ).encode("utf-8")
 

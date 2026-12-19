@@ -2,10 +2,10 @@
 
 [![Platform](https://img.shields.io/badge/platform-iOS%2012%20(arm64)-0071e3.svg)](#super-easy-setup-2-minutes)
 [![License](https://img.shields.io/badge/license-MIT-22a853.svg)](LICENSE)
-[![Release](https://img.shields.io/badge/release-v1.0.2-0a84ff.svg)](https://github.com/MineMover/callrelay/releases/latest)
-[![Sileo Repo](https://img.shields.io/badge/Sileo%20Repo-Add%20Source-1d9a4a.svg)](sileo://source/https://minemover.github.io/callrelay)
+[![Release](https://img.shields.io/badge/release-v1.0.2-0a84ff.svg)](https://github.com/efecore/callrelay/releases/latest)
+[![Sileo Repo](https://img.shields.io/badge/Sileo%20Repo-Add%20Source-1d9a4a.svg)](sileo://source/https://efecore.github.io/callrelay)
 
-[Türkçe Rehber (AramaBildir)](README.tr.md) · [Interactive Web Guide (EN)](https://minemover.github.io/callrelay/?lang=en) · [Web Rehberi (TR)](https://minemover.github.io/callrelay/?lang=tr) · [Forum Launch Posts](docs/FORUM_POSTS.md)
+[Türkçe Rehber (AramaBildir)](README.tr.md) · [Interactive Web Guide (EN)](https://efecore.github.io/callrelay/?lang=en) · [Web Rehberi (TR)](https://efecore.github.io/callrelay/?lang=tr) · [Forum Launch Posts](docs/FORUM_POSTS.md)
 
 **When your old iPhone rings, your main phone knows immediately.**
 
@@ -19,9 +19,9 @@ CallRelay is an ultra-lightweight, open-source **iOS 12 jailbreak tweak** that f
    - Your old jailbroken **iOS 12** iPhone (with Sileo or Zebra).
    - Your main phone (iPhone or Android) with the free **ntfy** app installed. *(No account needed.)*
 2. **Install via Sileo / Zebra Repo (Automatic Updates!):**
-   - Add this source URL to **Sileo** or **Zebra**: `https://minemover.github.io/callrelay` *(or tap **Add to Sileo** on the [web guide](https://minemover.github.io/callrelay/?lang=en))*.
+   - Add this source URL to **Sileo** or **Zebra**: `https://efecore.github.io/callrelay` *(or tap **Add to Sileo** on the [web guide](https://efecore.github.io/callrelay/?lang=en))*.
    - Install **CallRelay** → **Restart SpringBoard**. *(Future updates appear automatically in Sileo!)*
-   - *(Manual alternative: download `CallRelay_1.0.2_iphoneos-arm.deb` from [GitHub Releases](https://github.com/MineMover/callrelay/releases/latest).)*
+   - *(Manual alternative: download `CallRelay_1.0.2_iphoneos-arm.deb` from [GitHub Releases](https://github.com/efecore/callrelay/releases/latest).)*
 3. **Run the Setup Wizard:**
    - Open **Settings → CallRelay → Setup Wizard (QR & Test)**.
    - Tap **Generate 128-bit Topic**, then tap **Continue**. A plain-text QR code (`callrelay-...`) and **Share / AirDrop** button appear.
