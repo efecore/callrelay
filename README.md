@@ -82,8 +82,8 @@ Output: `dist/CallRelay_1.0.2_iphoneos-arm.deb`, `.sha256`, and updated Sileo/Ze
 ## Bug Reports & Contact
 
 - **Bugs / Feature Requests / Help:** Open an issue on [GitHub Issues](https://github.com/efecore/callrelay/issues/new) with your iOS version, jailbreak name, and logs copied from **Settings → CallRelay → View Detailed Logs** *(logs never include phone numbers or secret topics)*.
-- **Direct Email:** [efe@efedemir.me](mailto:efe@efedemir.me)
-- **Security Vulnerabilities:** Please follow [SECURITY.md](SECURITY.md) (use GitHub Security Advisories or email `efe@efedemir.me` privately).
+- **Direct Email:** [efe@efedemir.tr](mailto:efe@efedemir.tr)
+- **Security Vulnerabilities:** Please follow [SECURITY.md](SECURITY.md) (use GitHub Security Advisories or email `efe@efedemir.tr` privately).
 
 ## License
 

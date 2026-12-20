@@ -22,4 +22,4 @@ CallRelay is designed with minimal attack surface, strict privacy defaults, and 
 
 ## Reporting a Vulnerability
 
-Please report security vulnerabilities privately via GitHub Security Advisories or by emailing **efe@efedemir.me** (do not open a public issue with exploit details). Include reproduction steps and the affected iOS 12 jailbreak environment.
+Please report security vulnerabilities privately via GitHub Security Advisories or by emailing **efe@efedemir.tr** (do not open a public issue with exploit details). Include reproduction steps and the affected iOS 12 jailbreak environment.
