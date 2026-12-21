@@ -846,13 +846,54 @@ static void onStatusUpdated(CFNotificationCenterRef center, void *observer, CFSt
     [self reloadSpecifiers];
 }
 
+- (id)getKeepHotspot:(PSSpecifier *)spec {
+    id val = crLoadPrefs()[@"keepHotspot"];
+    return val ? val : @NO;
+}
+
+- (void)setKeepHotspot:(id)value specifier:(PSSpecifier *)spec {
+    BOOL on = [value boolValue];
+    NSMutableDictionary *prefs = [crLoadPrefs() mutableCopy];
+    prefs[@"keepHotspot"] = @(on);
+    crWritePrefs(prefs);
+    CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(),
+                                         CFSTR("com.callrelay.tweak.prefschanged"),
+                                         NULL, NULL, true);
+    [self reloadSpecifiers];
+}
+
+- (id)getHotspotStatus:(PSSpecifier *)spec {
+    NSDictionary *st = [self statusDict];
+    if (!crIsDaemonLive(st)) return CRLoc(@"Inactive", @"Pasif");
+    NSDictionary *prefs = crLoadPrefs();
+    if ([prefs[@"deepSleep"] boolValue]) return CRLoc(@"Paused (Deep Sleep)", @"Duraklatildi (Derin Uyku)");
+    if (![prefs[@"keepHotspot"] boolValue]) return CRLoc(@"Off", @"Kapali");
+    NSNumber *misNum = st[@"hotspotMIS"];
+    if (![misNum isKindOfClass:[NSNumber class]]) return CRLoc(@"Active (Checking...)", @"Aktif (Kontrol ediliyor...)");
+    if (misNum.intValue != 0) return CRLoc(@"Broadcasting (60s)", @"Yayinda (60s)");
+    return CRLoc(@"Off in iOS Settings", @"iOS Ayarlarindan Kapali");
+}
+
+- (void)rearmHotspotTapped:(PSSpecifier *)spec {
+    if (!crIsDaemonLive([self statusDict])) {
+        [self showAlert:CRLoc(@"Tweak Not Active", @"Tweak Aktif Degil")
+                message:CRLoc(@"CallRelay is not loaded in SpringBoard yet. Please Respring first.", @"AramaBildir SpringBoard'da yuklu gorunmuyor. Once Respring yapin.")];
+        return;
+    }
+    CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(),
+                                         CFSTR("com.callrelay.tweak.hotspotcheck"),
+                                         NULL, NULL, true);
+    [self showAlert:CRLoc(@"Hotspot Checked", @"Erisim Noktasi Kontrol Edildi")
+            message:CRLoc(@"If Personal Hotspot is enabled in iOS Settings, its 90-second timer has been reset. Live status updates in a moment.", @"Kisisel Erisim Noktasi iOS Ayarlarinda aciksa 90 saniyelik sayaci sifirlandi. Durum birazdan guncellenir.")];
+}
+
 - (id)getLiveStatus:(PSSpecifier *)spec {
     NSDictionary *st = [self statusDict];
     if (!crIsDaemonLive(st)) return CRLoc(@"Inactive (Respring required)", @"Pasif (Respring gerekli)");
     if ([crLoadPrefs()[@"deepSleep"] boolValue]) return CRLoc(@"Deep Sleep", @"Derin Uyku");
     BOOL enabled = [[self getEnabled:nil] boolValue];
     if (!enabled) return CRLoc(@"Disabled", @"Kapali");
-    return [NSString stringWithFormat:CRLoc(@"Active (v%@)", @"Aktif (v%@)"), st[@"version"] ?: @"1.0.2"];
+    return [NSString stringWithFormat:CRLoc(@"Active (v%@)", @"Aktif (v%@)"), st[@"version"] ?: @"1.1.0"];
 }
 
 - (id)getLoadedAt:(PSSpecifier *)spec {
@@ -1120,7 +1161,7 @@ static void onStatusUpdated(CFNotificationCenterRef center, void *observer, CFSt
         [list addObject:[PSSpecifier preferenceSpecifierNamed:CRLoc(@"Device Name", @"Cihaz Adi") target:self set:NULL get:@selector(getDeviceNameDisplay:) detail:Nil cell:4 edit:Nil]];
 
         PSSpecifier *gPower = [PSSpecifier groupSpecifierWithName:CRLoc(@"Deep Sleep & Power", @"Derin Uyku & Guc")];
-        [gPower setProperty:CRLoc(@"Deep Sleep enables Airplane Mode + Low Power Mode, disables Wi-Fi/Bluetooth/CallRelay, and locks the screen without breaking your jailbreak.", @"Derin Uyku: Ucak Modu + Dusuk Guc Modu acar, Wi-Fi/Bluetooth/AramaBildir'i kapatir ve jailbreak'i bozmadan ekrani kilitler.") forKey:@"footerText"];
+        [gPower setProperty:CRLoc(@"Deep Sleep enables Airplane Mode + Low Power Mode, disables Wi-Fi/Bluetooth/CallRelay/Hotspot, and locks the screen without breaking your jailbreak.", @"Derin Uyku: Ucak Modu + Dusuk Guc Modu acar, Wi-Fi/Bluetooth/AramaBildir/Erisim Noktasini kapatir ve jailbreak'i bozmadan ekrani kilitler.") forKey:@"footerText"];
         [list addObject:gPower];
 
         PSSpecifier *sleepBtn = [PSSpecifier preferenceSpecifierNamed:CRLoc(@"Enter Deep Sleep", @"Derin Uyku Ac") target:self set:NULL get:NULL detail:Nil cell:13 edit:Nil];
@@ -1134,6 +1175,17 @@ static void onStatusUpdated(CFNotificationCenterRef center, void *observer, CFSt
         PSSpecifier *lockBtn = [PSSpecifier preferenceSpecifierNamed:CRLoc(@"Lock Screen Only", @"Sadece Ekrani Kilitle") target:self set:NULL get:NULL detail:Nil cell:13 edit:Nil];
         lockBtn.buttonAction = @selector(lockScreenTapped:);
         [list addObject:lockBtn];
+
+        PSSpecifier *gHotspot = [PSSpecifier groupSpecifierWithName:CRLoc(@"Personal Hotspot", @"Kisisel Erisim Noktasi")];
+        [gHotspot setProperty:CRLoc(@"Re-arms wifid discovery every 60s only when Personal Hotspot is enabled in iOS Settings (never forces it on when disabled). Automatically pauses during Deep Sleep.", @"Yalnizca iOS Ayarlarindan Kisisel Erisim Noktasi aciksa 60 sn'de bir wifid sayacini sifirlar (kapaliyken zorla acmaz). Derin Uyku'da otomatik durur.") forKey:@"footerText"];
+        [list addObject:gHotspot];
+
+        [list addObject:[PSSpecifier preferenceSpecifierNamed:CRLoc(@"Keep Hotspot Alive", @"Erisim Noktasini Acik Tut") target:self set:@selector(setKeepHotspot:specifier:) get:@selector(getKeepHotspot:) detail:Nil cell:6 edit:Nil]];
+        [list addObject:[PSSpecifier preferenceSpecifierNamed:CRLoc(@"Hotspot Status", @"Erisim Noktasi Durumu") target:self set:NULL get:@selector(getHotspotStatus:) detail:Nil cell:4 edit:Nil]];
+
+        PSSpecifier *rearmBtn = [PSSpecifier preferenceSpecifierNamed:CRLoc(@"Re-arm Hotspot Now", @"Erisim Noktasini Simdi Tazele") target:self set:NULL get:NULL detail:Nil cell:13 edit:Nil];
+        rearmBtn.buttonAction = @selector(rearmHotspotTapped:);
+        [list addObject:rearmBtn];
 
         PSSpecifier *g2 = [PSSpecifier groupSpecifierWithName:CRLoc(@"Controls", @"Kontrol")];
         [list addObject:g2];

@@ -10,15 +10,19 @@ static NSString *const kPrefsPath  = @"/var/mobile/Library/Preferences/com.callr
 static NSString *const kStatusPath = @"/var/mobile/Library/Preferences/com.callrelay.tweak.status.plist";
 static NSString *const kLogPath    = @"/var/mobile/Library/Preferences/com.callrelay.tweak.log";
 static NSString *const kTopicPath  = @"/var/mobile/Library/Preferences/com.callrelay.topic.txt";
-static NSString *const kVersion    = @"1.0.2";
+static NSString *const kVersion    = @"1.1.0";
 
 static NSMutableSet *gSentCalls = nil;
 static NSObject *gSentLock = nil;
 static uint64_t gPurgeGen = 0;
 static dispatch_queue_t gStatusQueue = nil;
+static dispatch_queue_t gHotspotQueue = nil;
+static dispatch_source_t gHotspotTimer = nil;
 static NSDate *gLoadedAt = nil;
 static volatile BOOL gEnabled = YES;
 static volatile BOOL gDebugLog = NO;
+static volatile BOOL gKeepHotspot = NO;
+static volatile BOOL gDeepSleep = NO;
 static NSString *gDeviceName = nil;
 static NSString *gBearerToken = nil;
 
@@ -133,23 +137,32 @@ static void scheduleSentCallsPurge(uint64_t gen) {
     });
 }
 
+static void assertHotspotKeepAlive(BOOL updateUI);
+static void disableHotspotDiscovery(void);
+static void syncHotspotTimer(void);
+
 static void reloadPrefs(void) {
     BOOL prevDebug = gDebugLog;
     NSDictionary *prefs = [NSDictionary dictionaryWithContentsOfFile:kPrefsPath];
     id en = prefs[@"enabled"];
     id dbg = prefs[@"debugLog"];
+    id kh = prefs[@"keepHotspot"];
+    id ds = prefs[@"deepSleep"];
     gEnabled = en ? [en boolValue] : YES;
     gDebugLog = dbg ? [dbg boolValue] : NO;
+    gKeepHotspot = kh ? [kh boolValue] : NO;
+    gDeepSleep = ds ? [ds boolValue] : NO;
     gDeviceName = safeString(prefs[@"deviceName"]);
     gBearerToken = safeString(prefs[@"ntfyToken"]);
     if (prevDebug && !gDebugLog) {
         purgeRuntimeAndDiskData();
     }
+    syncHotspotTimer();
 }
 
 static void onPrefsChanged(CFNotificationCenterRef center, void *observer, CFStringRef name, const void *object, CFDictionaryRef userInfo) {
     reloadPrefs();
-    appendLog(@"PREFS enabled=%d debugLog=%d", gEnabled ? 1 : 0, gDebugLog ? 1 : 0);
+    appendLog(@"PREFS enabled=%d debugLog=%d keepHotspot=%d", gEnabled ? 1 : 0, gDebugLog ? 1 : 0, gKeepHotspot ? 1 : 0);
 }
 
 static void onPurgeRequested(CFNotificationCenterRef center, void *observer, CFStringRef name, const void *object, CFDictionaryRef userInfo) {
@@ -431,16 +444,154 @@ static void lockDeviceScreen(void) {
     }
 }
 
+typedef void *(*CRWiFiCreateFn)(CFAllocatorRef, int);
+typedef int   (*CRWiFiGetIntFn)(void *);
+typedef void  (*CRWiFiSetIntFn)(void *, int);
+
+static void *crMobileWiFiHandle(void) {
+    static void *sHandle = NULL;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        sHandle = dlopen("/System/Library/PrivateFrameworks/MobileWiFi.framework/MobileWiFi", RTLD_LAZY);
+    });
+    return sHandle;
+}
+
+static void assertHotspotKeepAlive(BOOL updateUI) {
+    static int sLastMIS = -2;
+    void *mw = crMobileWiFiHandle();
+    if (!mw) {
+        appendLog(@"ERR HOTSPOT MobileWiFi dlopen failed");
+        return;
+    }
+    CRWiFiCreateFn fnCreate   = (CRWiFiCreateFn)dlsym(mw, "WiFiManagerClientCreate");
+    CRWiFiGetIntFn fnGetMIS   = (CRWiFiGetIntFn)dlsym(mw, "WiFiManagerClientGetMISState");
+    CRWiFiGetIntFn fnGetDisc  = (CRWiFiGetIntFn)dlsym(mw, "WiFiManagerClientGetMISDiscoveryState");
+    CRWiFiSetIntFn fnSetDisc  = (CRWiFiSetIntFn)dlsym(mw, "WiFiManagerClientSetMISDiscoveryState");
+    if (!fnCreate || !fnGetMIS || !fnSetDisc) {
+        appendLog(@"ERR HOTSPOT MobileWiFi symbols missing");
+        return;
+    }
+
+    void *mgr = fnCreate(NULL, 0);
+    if (!mgr) {
+        appendLog(@"ERR HOTSPOT WiFiManagerClientCreate failed");
+        return;
+    }
+
+    int mis = fnGetMIS(mgr);
+    int disc = fnGetDisc ? fnGetDisc(mgr) : -1;
+    int newDisc = disc;
+
+    // Proven misctl rule: only re-arm discovery when Personal Hotspot is already ON (mis != 0).
+    if (mis != 0) {
+        fnSetDisc(mgr, 1);
+        newDisc = fnGetDisc ? fnGetDisc(mgr) : 1;
+        appendLog(@"HOTSPOT mis=%d disc=%d -> re-armed (%d)", mis, disc, newDisc);
+    } else {
+        appendLog(@"HOTSPOT mis=0 disc=%d -> left off", disc);
+    }
+    CFRelease(mgr);
+
+    if (updateUI || mis != sLastMIS) {
+        sLastMIS = mis;
+        updateStatus(@{
+            @"hotspotMIS": @(mis),
+            @"hotspotDisc": @(newDisc)
+        });
+    }
+}
+
+static void disableHotspotDiscovery(void) {
+    void *mw = crMobileWiFiHandle();
+    if (!mw) return;
+    CRWiFiCreateFn fnCreate  = (CRWiFiCreateFn)dlsym(mw, "WiFiManagerClientCreate");
+    CRWiFiSetIntFn fnSetDisc = (CRWiFiSetIntFn)dlsym(mw, "WiFiManagerClientSetMISDiscoveryState");
+    if (!fnCreate || !fnSetDisc) return;
+
+    void *mgr = fnCreate(NULL, 0);
+    if (!mgr) return;
+    fnSetDisc(mgr, 0);
+    CFRelease(mgr);
+    appendLog(@"HOTSPOT discovery -> off (deepSleep)");
+    updateStatus(@{
+        @"hotspotMIS": @(0),
+        @"hotspotDisc": @(0)
+    });
+}
+
+static void syncHotspotTimer(void) {
+    if (!gHotspotQueue) return;
+    BOOL shouldRun = (gKeepHotspot && !gDeepSleep);
+    dispatch_async(gHotspotQueue, ^{
+        if (shouldRun) {
+            if (!gHotspotTimer) {
+                gHotspotTimer = dispatch_source_create(DISPATCH_SOURCE_TYPE_TIMER, 0, 0, gHotspotQueue);
+                dispatch_source_set_timer(gHotspotTimer,
+                                          dispatch_time(DISPATCH_TIME_NOW, (int64_t)(60.0 * NSEC_PER_SEC)),
+                                          (uint64_t)(60.0 * NSEC_PER_SEC),
+                                          (uint64_t)(5.0 * NSEC_PER_SEC));
+                dispatch_source_set_event_handler(gHotspotTimer, ^{
+                    @autoreleasepool {
+                        if (gKeepHotspot && !gDeepSleep) {
+                            assertHotspotKeepAlive(NO);
+                        }
+                    }
+                });
+                dispatch_resume(gHotspotTimer);
+                appendLog(@"HOTSPOT timer started (60s)");
+                assertHotspotKeepAlive(YES);
+            }
+        } else if (gHotspotTimer) {
+            dispatch_source_cancel(gHotspotTimer);
+            gHotspotTimer = nil;
+            appendLog(@"HOTSPOT timer stopped");
+        }
+    });
+}
+
+static void onHotspotCheck(CFNotificationCenterRef center, void *observer, CFStringRef name, const void *object, CFDictionaryRef userInfo) {
+    if (!gHotspotQueue) return;
+    dispatch_async(gHotspotQueue, ^{
+        @autoreleasepool {
+            assertHotspotKeepAlive(YES);
+        }
+    });
+}
+
+static void onLockStateChanged(CFNotificationCenterRef center, void *observer, CFStringRef name, const void *object, CFDictionaryRef userInfo) {
+    if (!gKeepHotspot || gDeepSleep || !gHotspotQueue) return;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.0 * NSEC_PER_SEC)), gHotspotQueue, ^{
+        @autoreleasepool {
+            if (gKeepHotspot && !gDeepSleep) {
+                assertHotspotKeepAlive(NO);
+            }
+        }
+    });
+}
+
 static void setDeepSleepMode(BOOL deepSleep) {
     dispatch_async(dispatch_get_main_queue(), ^{
         @autoreleasepool {
             @try {
                 gEnabled = !deepSleep;
+                gDeepSleep = deepSleep;
                 NSMutableDictionary *prefs = [NSMutableDictionary dictionaryWithContentsOfFile:kPrefsPath] ?: [NSMutableDictionary dictionary];
                 prefs[@"enabled"] = @(!deepSleep);
                 prefs[@"deepSleep"] = @(deepSleep);
                 [prefs writeToFile:kPrefsPath atomically:YES];
                 chmod(kPrefsPath.UTF8String, 0600);
+
+                if (deepSleep) {
+                    syncHotspotTimer();
+                    if (gHotspotQueue) {
+                        dispatch_async(gHotspotQueue, ^{
+                            @autoreleasepool {
+                                disableHotspotDiscovery();
+                            }
+                        });
+                    }
+                }
 
                 dlopen("/System/Library/PrivateFrameworks/AppSupport.framework/AppSupport", RTLD_LAZY);
                 Class radiosCls = NSClassFromString(@"RadiosPreferences");
@@ -507,6 +658,8 @@ static void setDeepSleepMode(BOOL deepSleep) {
                     if (!gDebugLog) {
                         unlink(kLogPath.UTF8String);
                     }
+                } else {
+                    syncHotspotTimer();
                 }
 
                 appendLog(@"MODE deepSleep=%d enabled=%d", deepSleep ? 1 : 0, gEnabled ? 1 : 0);
@@ -548,11 +701,12 @@ static void callRelayInit(void) {
         @autoreleasepool {
             gSentLock = [NSObject new];
             gStatusQueue = dispatch_queue_create("com.callrelay.tweak.status", DISPATCH_QUEUE_SERIAL);
+            gHotspotQueue = dispatch_queue_create("com.callrelay.tweak.hotspot", DISPATCH_QUEUE_SERIAL);
             gLoadedAt = [NSDate date];
             reloadPrefs();
 
-            appendLog(@"INIT v%@ loaded (pid=%d, enabled=%d, debugLog=%d)",
-                      kVersion, getpid(), gEnabled ? 1 : 0, gDebugLog ? 1 : 0);
+            appendLog(@"INIT v%@ loaded (pid=%d, enabled=%d, debugLog=%d, keepHotspot=%d)",
+                      kVersion, getpid(), gEnabled ? 1 : 0, gDebugLog ? 1 : 0, gKeepHotspot ? 1 : 0);
 
             updateStatus(@{
                 @"version": kVersion,
@@ -599,6 +753,20 @@ static void callRelayInit(void) {
                                             NULL,
                                             onLockScreen,
                                             CFSTR("com.callrelay.tweak.lockscreen"),
+                                            NULL,
+                                            CFNotificationSuspensionBehaviorDeliverImmediately);
+
+            CFNotificationCenterAddObserver(CFNotificationCenterGetDarwinNotifyCenter(),
+                                            NULL,
+                                            onHotspotCheck,
+                                            CFSTR("com.callrelay.tweak.hotspotcheck"),
+                                            NULL,
+                                            CFNotificationSuspensionBehaviorDeliverImmediately);
+
+            CFNotificationCenterAddObserver(CFNotificationCenterGetDarwinNotifyCenter(),
+                                            NULL,
+                                            onLockStateChanged,
+                                            CFSTR("com.apple.springboard.lockstate"),
                                             NULL,
                                             CFNotificationSuspensionBehaviorDeliverImmediately);
 

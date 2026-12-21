@@ -448,7 +448,7 @@
       <div class="cta-row">
         <a class="btn btn-primary" href="sileo://source/https://efecore.github.io/callrelay" data-i18n="ctaSileo">Add to Sileo</a>
         <a class="btn btn-secondary" href="zbra://sources/add/https://efecore.github.io/callrelay" data-i18n="ctaZebra">Add to Zebra</a>
-        <a class="btn btn-secondary" href="https://github.com/efecore/callrelay/releases/latest" target="_blank" rel="noopener" data-i18n="ctaDownload">Download v1.0.2 (.deb)</a>
+        <a class="btn btn-secondary" href="https://github.com/efecore/callrelay/releases/latest" target="_blank" rel="noopener" data-i18n="ctaDownload">Download v1.1.0 (.deb)</a>
       </div>
     </section>
 
@@ -523,6 +523,10 @@
           <h3 data-i18n="f4Title">Private &amp; HTTPS-Only</h3>
           <p data-i18n="f4Body">No public default channel, no disabled SSL checks, and optional Bearer token auth for self-hosted ntfy servers.</p>
         </div>
+        <div class="card">
+          <h3 data-i18n="f5Title">Keep Hotspot Alive (Optional)</h3>
+          <p data-i18n="f5Body">Dedicated Personal Hotspot panel using the proven misctl pattern: re-arms wifid discovery every 60s only when Hotspot is ON (mis != 0), never forces it on, and pauses in Deep Sleep.</p>
+        </div>
       </div>
     </section>
 
@@ -570,7 +574,7 @@
         </details>
         <details>
           <summary data-i18n="q4">How do I build it from source on Mac?</summary>
-          <p data-i18n="a4">Developers can clone the repo and run ./scripts/build.sh (requires Xcode Command Line Tools and python3). It compiles all three arm64 binaries with -Oz -Wall -Werror and creates dist/CallRelay_1.0.2_iphoneos-arm.deb + SHA256 + APT repo metadata.</p>
+          <p data-i18n="a4">Developers can clone the repo and run ./scripts/build.sh (requires Xcode Command Line Tools and python3). It compiles all three arm64 binaries with -Oz -Wall -Werror and creates dist/CallRelay_1.1.0_iphoneos-arm.deb + SHA256 + APT repo metadata.</p>
         </details>
       </div>
     </section>
@@ -619,7 +623,7 @@ cd callrelay
         heroSub: "CallRelay forwards incoming caller name and phone number from a jailbroken iOS 12 device to your main phone (iPhone or Android) in milliseconds — zero idle RAM, no coding needed, and a one-tap Deep Sleep button.",
         ctaSileo: "Add to Sileo",
         ctaZebra: "Add to Zebra",
-        ctaDownload: "Download v1.0.2 (.deb)",
+        ctaDownload: "Download v1.1.0 (.deb)",
         mRam: "Idle Network RAM",
         mNand: "Saved to Disk (Default)",
         mEntropy: "Private Random Channel",
@@ -648,6 +652,8 @@ cd callrelay
         f3Body: "Broken power button? Tap the moon icon on your Home Screen to enable Airplane Mode + Low Power Mode, turn off Wi-Fi/BT, lock the screen, and exit (0 KB RAM). Tap again to wake up.",
         f4Title: "Private & HTTPS-Only",
         f4Body: "No public default channel, no disabled SSL checks, and optional Bearer token auth for self-hosted ntfy servers.",
+        f5Title: "Keep Hotspot Alive (Optional)",
+        f5Body: "Dedicated Personal Hotspot panel using the proven misctl pattern: re-arms wifid discovery every 60s only when Hotspot is ON (mis != 0), never forces it on, and pauses in Deep Sleep.",
         secTitle: "Why is it safe?",
         secSub: "You don't have to take our word for it — every line is open, verifiable, and built with zero trust required.",
         sec1Title: "1. No developer server, zero telemetry",
@@ -668,7 +674,7 @@ cd callrelay
         q3: "Why didn't I get a cellular alert when I turned Wi-Fi off?",
         a3: "On the old iPhone, open Settings → Cellular → Cellular Data Options → Enable LTE → Voice & Data (VoLTE). Without VoLTE, 2G/3G drops internet data while the phone rings.",
         q4: "How do I build it from source on Mac?",
-        a4: "Developers can clone the repo and run ./scripts/build.sh (requires Xcode Command Line Tools and python3). It compiles all three arm64 binaries with -Oz -Wall -Werror and creates dist/CallRelay_1.0.2_iphoneos-arm.deb + SHA256 + APT repo metadata.",
+        a4: "Developers can clone the repo and run ./scripts/build.sh (requires Xcode Command Line Tools and python3). It compiles all three arm64 binaries with -Oz -Wall -Werror and creates dist/CallRelay_1.1.0_iphoneos-arm.deb + SHA256 + APT repo metadata.",
         contactTitle: "Found a bug or need help?",
         contactBody: "Open an issue on GitHub with your iOS version, jailbreak name, and logs from Settings → CallRelay → View Detailed Logs (no phone numbers or secret topics are recorded).",
         contactCta: "Report an Issue on GitHub",
@@ -688,7 +694,7 @@ cd callrelay
         heroSub: "AramaBildir (global adı: CallRelay), jailbreak'li iOS 12 cihazına gelen kişi adını ve numarasını anında yeni telefonuna (iPhone veya Android) bildirir — boşta sıfır RAM, kod yazma derdi yok ve tek tuş Derin Uyku butonu.",
         ctaSileo: "Sileo'ya Ekle",
         ctaZebra: "Zebra'ya Ekle",
-        ctaDownload: "v1.0.2 İndir (.deb)",
+        ctaDownload: "v1.1.0 İndir (.deb)",
         mRam: "Boşta Ağ RAM Yükü",
         mNand: "Diske Yazılan (Varsayılan)",
         mEntropy: "Gizli Rastgele Kanal",
@@ -717,6 +723,8 @@ cd callrelay
         f3Body: "Güç tuşun mu bozuk? Ana ekrandaki hilal ikonuna dokun: Uçak Modu + Düşük Güç Modu açılır, Wi-Fi/BT kapanır, ekran kilitlenir ve uygulama kapanır (0 KB RAM). Tekrar basınca her şey açılır.",
         f4Title: "Gizli & Sadece HTTPS",
         f4Body: "Herkese açık sabit kanal yoktur, SSL kontrolü asla kapatılmaz. Kendi ntfy sunucunu kullananlar için isteğe bağlı Bearer token desteği vardır.",
+        f5Title: "Erişim Noktasını Açık Tut (İsteğe Bağlı)",
+        f5Body: "Özel Kişisel Erişim Noktası paneli: doğrulanmış misctl mantığıyla yalnızca Erişim Noktası açıkken (mis != 0) 60 sn'de bir wifid sayacını sıfırlar, kapalıyken zorla açmaz ve Derin Uyku'da otomatik durur.",
         secTitle: "Neden güvenli?",
         secSub: "Kimseye körü körüne güvenmeniz gerekmiyor — her satır açık, denetlenebilir ve sıfır güven prensibiyle yazıldı.",
         sec1Title: "1. Geliştirici sunucusu yok, sıfır telemetri",

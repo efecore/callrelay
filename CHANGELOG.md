@@ -2,6 +2,11 @@
 
 All notable changes to CallRelay / AramaBildir will be documented in this file.
 
+## [1.1.0] - 2026-12-22
+
+### Added
+- **Keep Hotspot Alive (`Erisim Noktasini Acik Tut`):** Dedicated **Personal Hotspot / Kisisel Erisim Noktasi** management section in **Settings → CallRelay / AramaBildir** with live status (`Broadcasting (60s)` / `Off in iOS Settings` / `Paused (Deep Sleep)`), toggle (default **OFF** for 0 RAM / 0 timer overhead), and **Re-arm Hotspot Now** button. Uses the proven `misctl` pattern from `maliv2/ios-hotspot-vpn-keepalive` (`MobileWiFi.framework` `WiFiManagerClientGetMISState` / `SetMISDiscoveryState`, `CFRelease` after each call): re-arms discovery every `60s` (`5s` leeway) and on lock state change **only when Personal Hotspot is already ON (`mis != 0`)**, never forcing it on when disabled. Automatically pauses and disables discovery during **Deep Sleep**, and resumes on **Wake to Normal Mode**.
+
 ## [1.0.2] - 2026-12-19
 
 ### Added
