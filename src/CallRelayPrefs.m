@@ -870,7 +870,7 @@ static void onStatusUpdated(CFNotificationCenterRef center, void *observer, CFSt
     if (![prefs[@"keepHotspot"] boolValue]) return CRLoc(@"Off", @"Kapali");
     NSNumber *misNum = st[@"hotspotMIS"];
     if (![misNum isKindOfClass:[NSNumber class]]) return CRLoc(@"Active (Checking...)", @"Aktif (Kontrol ediliyor...)");
-    if (misNum.intValue != 0) return CRLoc(@"Broadcasting (60s)", @"Yayinda (60s)");
+    if (misNum.intValue != 0) return CRLoc(@"Broadcasting (45s)", @"Yayinda (45s)");
     return CRLoc(@"Off in iOS Settings", @"iOS Ayarlarindan Kapali");
 }
 
@@ -878,6 +878,11 @@ static void onStatusUpdated(CFNotificationCenterRef center, void *observer, CFSt
     if (!crIsDaemonLive([self statusDict])) {
         [self showAlert:CRLoc(@"Tweak Not Active", @"Tweak Aktif Degil")
                 message:CRLoc(@"CallRelay is not loaded in SpringBoard yet. Please Respring first.", @"AramaBildir SpringBoard'da yuklu gorunmuyor. Once Respring yapin.")];
+        return;
+    }
+    if ([crLoadPrefs()[@"deepSleep"] boolValue]) {
+        [self showAlert:CRLoc(@"Deep Sleep Active", @"Derin Uyku Aktif")
+                message:CRLoc(@"Wake to Normal Mode before re-arming Personal Hotspot.", @"Erisim Noktasini tazelemek icin once Normal Moda donun.")];
         return;
     }
     CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(),
@@ -893,7 +898,7 @@ static void onStatusUpdated(CFNotificationCenterRef center, void *observer, CFSt
     if ([crLoadPrefs()[@"deepSleep"] boolValue]) return CRLoc(@"Deep Sleep", @"Derin Uyku");
     BOOL enabled = [[self getEnabled:nil] boolValue];
     if (!enabled) return CRLoc(@"Disabled", @"Kapali");
-    return [NSString stringWithFormat:CRLoc(@"Active (v%@)", @"Aktif (v%@)"), st[@"version"] ?: @"1.1.0"];
+    return [NSString stringWithFormat:CRLoc(@"Active (v%@)", @"Aktif (v%@)"), st[@"version"] ?: @"1.1.1"];
 }
 
 - (id)getLoadedAt:(PSSpecifier *)spec {
@@ -1177,7 +1182,7 @@ static void onStatusUpdated(CFNotificationCenterRef center, void *observer, CFSt
         [list addObject:lockBtn];
 
         PSSpecifier *gHotspot = [PSSpecifier groupSpecifierWithName:CRLoc(@"Personal Hotspot", @"Kisisel Erisim Noktasi")];
-        [gHotspot setProperty:CRLoc(@"Re-arms wifid discovery every 60s only when Personal Hotspot is enabled in iOS Settings (never forces it on when disabled). Automatically pauses during Deep Sleep.", @"Yalnizca iOS Ayarlarindan Kisisel Erisim Noktasi aciksa 60 sn'de bir wifid sayacini sifirlar (kapaliyken zorla acmaz). Derin Uyku'da otomatik durur.") forKey:@"footerText"];
+        [gHotspot setProperty:CRLoc(@"Re-arms wifid discovery every 45s only when Personal Hotspot is enabled in iOS Settings (never forces it on when disabled). Automatically pauses during Deep Sleep.", @"Yalnizca iOS Ayarlarindan Kisisel Erisim Noktasi aciksa 45 sn'de bir wifid sayacini sifirlar (kapaliyken zorla acmaz). Derin Uyku'da otomatik durur.") forKey:@"footerText"];
         [list addObject:gHotspot];
 
         [list addObject:[PSSpecifier preferenceSpecifierNamed:CRLoc(@"Keep Hotspot Alive", @"Erisim Noktasini Acik Tut") target:self set:@selector(setKeepHotspot:specifier:) get:@selector(getKeepHotspot:) detail:Nil cell:6 edit:Nil]];

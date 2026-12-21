@@ -2,7 +2,7 @@
 
 [![Platform](https://img.shields.io/badge/platform-iOS%2012%20(arm64)-0071e3.svg)](#super-easy-setup-2-minutes)
 [![License](https://img.shields.io/badge/license-MIT-22a853.svg)](LICENSE)
-[![Release](https://img.shields.io/badge/release-v1.1.0-0a84ff.svg)](https://github.com/efecore/callrelay/releases/latest)
+[![Release](https://img.shields.io/badge/release-v1.1.1-0a84ff.svg)](https://github.com/efecore/callrelay/releases/latest)
 [![Sileo Repo](https://img.shields.io/badge/Sileo%20Repo-Add%20Source-1d9a4a.svg)](sileo://source/https://efecore.github.io/callrelay)
 
 [Türkçe Rehber (AramaBildir)](README.tr.md) · [Interactive Web Guide (EN)](https://efecore.github.io/callrelay/?lang=en) · [Web Rehberi (TR)](https://efecore.github.io/callrelay/?lang=tr) · [Forum Launch Posts](docs/FORUM_POSTS.md)
@@ -21,7 +21,7 @@ CallRelay is an ultra-lightweight, open-source **iOS 12 jailbreak tweak** that f
 2. **Install via Sileo / Zebra Repo (Automatic Updates!):**
    - Add this source URL to **Sileo** or **Zebra**: `https://efecore.github.io/callrelay` *(or tap **Add to Sileo** on the [web guide](https://efecore.github.io/callrelay/?lang=en))*.
    - Install **CallRelay** → **Restart SpringBoard**. *(Future updates appear automatically in Sileo!)*
-   - *(Manual alternative: download `CallRelay_1.1.0_iphoneos-arm.deb` from [GitHub Releases](https://github.com/efecore/callrelay/releases/latest).)*
+   - *(Manual alternative: download `CallRelay_1.1.1_iphoneos-arm.deb` from [GitHub Releases](https://github.com/efecore/callrelay/releases/latest).)*
 3. **Run the Setup Wizard:**
    - Open **Settings → CallRelay → Setup Wizard (QR & Test)**.
    - Tap **Generate 128-bit Topic**, then tap **Continue**. A plain-text QR code (`callrelay-...`) and **Share / AirDrop** button appear.
@@ -32,7 +32,7 @@ CallRelay is an ultra-lightweight, open-source **iOS 12 jailbreak tweak** that f
 
 > **Tip (Broken Power Button):** A moon icon named **Deep Sleep** is added to your Home Screen. Tap it to enable Airplane Mode + Low Power Mode, disable Wi-Fi/BT/CallRelay/Hotspot, lock the screen, and exit immediately (**0 KB RAM**). Tap again to restore Normal Mode.
 >
-> **Tip (Keep Personal Hotspot Alive):** Open **Settings → CallRelay → Personal Hotspot** to toggle **Keep Hotspot Alive** (default OFF). Uses the proven `misctl` pattern (`mis != 0` only, 60s re-arm) to reset iOS 12's 90-second timeout without forcing hotspot on or dropping connected clients. Automatically pauses in Deep Sleep.
+> **Tip (Keep Personal Hotspot Alive):** Open **Settings → CallRelay → Personal Hotspot** to toggle **Keep Hotspot Alive** (default OFF). Uses the proven `misctl` pattern (`mis != 0` only, 45s walltime re-arm) to reset iOS 12's 90-second timeout without forcing hotspot on or dropping connected clients. Automatically pauses in Deep Sleep.
 
 ---
 
@@ -74,7 +74,7 @@ chmod +x scripts/build.sh
 ./scripts/build.sh
 ```
 
-Output: `dist/CallRelay_1.1.0_iphoneos-arm.deb`, `.sha256`, and updated Sileo/Zebra APT metadata in `docs/` (`-Oz -Wall -Werror`, pinned iOS 12.4 SDK, GNU tar `0:0`, `ar -rcS`).
+Output: `dist/CallRelay_1.1.1_iphoneos-arm.deb`, `.sha256`, and updated Sileo/Zebra APT metadata in `docs/` (`-Oz -Wall -Werror`, pinned iOS 12.4 SDK, GNU tar `0:0`, `ar -rcS`).
 
 ## Troubleshooting
 

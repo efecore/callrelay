@@ -8,7 +8,7 @@ DIST="$ROOT/dist"
 PKG="$BUILD/pkg"
 DEB="$BUILD/deb"
 APP="$PKG/Applications/CallRelaySleep.app"
-VERSION="${VERSION:-1.1.0}"
+VERSION="${VERSION:-1.1.1}"
 DEB_NAME="CallRelay_${VERSION}_iphoneos-arm.deb"
 
 SDK_URL="https://github.com/theos/sdks/releases/download/master-146e41f/iPhoneOS12.4.sdk.tar.xz"

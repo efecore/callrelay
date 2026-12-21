@@ -10,7 +10,7 @@ static NSString *const kPrefsPath  = @"/var/mobile/Library/Preferences/com.callr
 static NSString *const kStatusPath = @"/var/mobile/Library/Preferences/com.callrelay.tweak.status.plist";
 static NSString *const kLogPath    = @"/var/mobile/Library/Preferences/com.callrelay.tweak.log";
 static NSString *const kTopicPath  = @"/var/mobile/Library/Preferences/com.callrelay.topic.txt";
-static NSString *const kVersion    = @"1.1.0";
+static NSString *const kVersion    = @"1.1.1";
 
 static NSMutableSet *gSentCalls = nil;
 static NSObject *gSentLock = nil;
@@ -18,6 +18,7 @@ static uint64_t gPurgeGen = 0;
 static dispatch_queue_t gStatusQueue = nil;
 static dispatch_queue_t gHotspotQueue = nil;
 static dispatch_source_t gHotspotTimer = nil;
+static int gLastHotspotMIS = -2;
 static NSDate *gLoadedAt = nil;
 static volatile BOOL gEnabled = YES;
 static volatile BOOL gDebugLog = NO;
@@ -107,6 +108,11 @@ static void purgeRuntimeAndDiskData(void) {
             gSentCalls = nil;
         }
     }
+    if (gHotspotQueue) {
+        dispatch_async(gHotspotQueue, ^{
+            gLastHotspotMIS = -2;
+        });
+    }
     if (!gStatusQueue) return;
     dispatch_async(gStatusQueue, ^{
         @autoreleasepool {
@@ -139,7 +145,7 @@ static void scheduleSentCallsPurge(uint64_t gen) {
 
 static void assertHotspotKeepAlive(BOOL updateUI);
 static void disableHotspotDiscovery(void);
-static void syncHotspotTimer(void);
+static void syncHotspotTimer(double initialDelay);
 
 static void reloadPrefs(void) {
     BOOL prevDebug = gDebugLog;
@@ -157,7 +163,7 @@ static void reloadPrefs(void) {
     if (prevDebug && !gDebugLog) {
         purgeRuntimeAndDiskData();
     }
-    syncHotspotTimer();
+    syncHotspotTimer(0.0);
 }
 
 static void onPrefsChanged(CFNotificationCenterRef center, void *observer, CFStringRef name, const void *object, CFDictionaryRef userInfo) {
@@ -458,7 +464,6 @@ static void *crMobileWiFiHandle(void) {
 }
 
 static void assertHotspotKeepAlive(BOOL updateUI) {
-    static int sLastMIS = -2;
     void *mw = crMobileWiFiHandle();
     if (!mw) {
         appendLog(@"ERR HOTSPOT MobileWiFi dlopen failed");
@@ -493,8 +498,8 @@ static void assertHotspotKeepAlive(BOOL updateUI) {
     }
     CFRelease(mgr);
 
-    if (updateUI || mis != sLastMIS) {
-        sLastMIS = mis;
+    if (updateUI || mis != gLastHotspotMIS) {
+        gLastHotspotMIS = mis;
         updateStatus(@{
             @"hotspotMIS": @(mis),
             @"hotspotDisc": @(newDisc)
@@ -513,6 +518,7 @@ static void disableHotspotDiscovery(void) {
     if (!mgr) return;
     fnSetDisc(mgr, 0);
     CFRelease(mgr);
+    gLastHotspotMIS = -2;
     appendLog(@"HOTSPOT discovery -> off (deepSleep)");
     updateStatus(@{
         @"hotspotMIS": @(0),
@@ -520,7 +526,7 @@ static void disableHotspotDiscovery(void) {
     });
 }
 
-static void syncHotspotTimer(void) {
+static void syncHotspotTimer(double initialDelay) {
     if (!gHotspotQueue) return;
     BOOL shouldRun = (gKeepHotspot && !gDeepSleep);
     dispatch_async(gHotspotQueue, ^{
@@ -528,9 +534,9 @@ static void syncHotspotTimer(void) {
             if (!gHotspotTimer) {
                 gHotspotTimer = dispatch_source_create(DISPATCH_SOURCE_TYPE_TIMER, 0, 0, gHotspotQueue);
                 dispatch_source_set_timer(gHotspotTimer,
-                                          dispatch_time(DISPATCH_TIME_NOW, (int64_t)(60.0 * NSEC_PER_SEC)),
-                                          (uint64_t)(60.0 * NSEC_PER_SEC),
-                                          (uint64_t)(5.0 * NSEC_PER_SEC));
+                                          dispatch_walltime(NULL, (int64_t)(45.0 * NSEC_PER_SEC)),
+                                          (uint64_t)(45.0 * NSEC_PER_SEC),
+                                          (uint64_t)(3.0 * NSEC_PER_SEC));
                 dispatch_source_set_event_handler(gHotspotTimer, ^{
                     @autoreleasepool {
                         if (gKeepHotspot && !gDeepSleep) {
@@ -539,8 +545,18 @@ static void syncHotspotTimer(void) {
                     }
                 });
                 dispatch_resume(gHotspotTimer);
-                appendLog(@"HOTSPOT timer started (60s)");
-                assertHotspotKeepAlive(YES);
+                appendLog(@"HOTSPOT timer started (45s walltime)");
+                if (initialDelay > 0.0) {
+                    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(initialDelay * NSEC_PER_SEC)), gHotspotQueue, ^{
+                        @autoreleasepool {
+                            if (gKeepHotspot && !gDeepSleep) {
+                                assertHotspotKeepAlive(YES);
+                            }
+                        }
+                    });
+                } else {
+                    assertHotspotKeepAlive(YES);
+                }
             }
         } else if (gHotspotTimer) {
             dispatch_source_cancel(gHotspotTimer);
@@ -551,10 +567,12 @@ static void syncHotspotTimer(void) {
 }
 
 static void onHotspotCheck(CFNotificationCenterRef center, void *observer, CFStringRef name, const void *object, CFDictionaryRef userInfo) {
-    if (!gHotspotQueue) return;
+    if (gDeepSleep || !gHotspotQueue) return;
     dispatch_async(gHotspotQueue, ^{
         @autoreleasepool {
-            assertHotspotKeepAlive(YES);
+            if (!gDeepSleep) {
+                assertHotspotKeepAlive(YES);
+            }
         }
     });
 }
@@ -583,7 +601,7 @@ static void setDeepSleepMode(BOOL deepSleep) {
                 chmod(kPrefsPath.UTF8String, 0600);
 
                 if (deepSleep) {
-                    syncHotspotTimer();
+                    syncHotspotTimer(0.0);
                     if (gHotspotQueue) {
                         dispatch_async(gHotspotQueue, ^{
                             @autoreleasepool {
@@ -659,7 +677,7 @@ static void setDeepSleepMode(BOOL deepSleep) {
                         unlink(kLogPath.UTF8String);
                     }
                 } else {
-                    syncHotspotTimer();
+                    syncHotspotTimer(3.0);
                 }
 
                 appendLog(@"MODE deepSleep=%d enabled=%d", deepSleep ? 1 : 0, gEnabled ? 1 : 0);

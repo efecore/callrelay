@@ -2,6 +2,13 @@
 
 All notable changes to CallRelay / AramaBildir will be documented in this file.
 
+## [1.1.1] - 2026-12-22
+
+### Fixed
+- **Walltime Hotspot Timer (`45s`):** Switched the hotspot keep-alive timer from `DISPATCH_TIME_NOW` (`mach_absolute_time`, which pauses when the CPU sleeps) to `DISPATCH_WALLTIME_NOW` at a safer `45s` interval (`3s` leeway) so brief lock-screen sleeps don't miss the 90s `wifid` timeout.
+- **Deep Sleep Wake Race:** Delayed the initial hotspot check by `3.0s` when waking from Deep Sleep so Wi-Fi/cellular interfaces come up before reading `mis` state (avoids false `Off in iOS Settings` status).
+- **Deep Sleep Guard & Cache Reset:** Blocked manual `hotspotcheck` re-arm during Deep Sleep (in both tweak and Settings UI), and reset `gLastHotspotMIS` on `purgeRuntimeAndDiskData` / `disableHotspotDiscovery` so Settings status never gets stuck on `Checking...`.
+
 ## [1.1.0] - 2026-12-22
 
 ### Added
