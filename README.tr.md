@@ -2,7 +2,7 @@
 
 [![Platform](https://img.shields.io/badge/platform-iOS%2012%20(arm64)-0071e3.svg)](#çok-basit-kurulum-2-dakika)
 [![License](https://img.shields.io/badge/license-MIT-22a853.svg)](LICENSE)
-[![Release](https://img.shields.io/badge/release-v1.1.1-0a84ff.svg)](https://github.com/efecore/callrelay/releases/latest)
+[![Release](https://img.shields.io/badge/release-v1.1.2-0a84ff.svg)](https://github.com/efecore/callrelay/releases/latest)
 [![Sileo Repo](https://img.shields.io/badge/Sileo%20Repo-Kayna%C4%9F%C4%B1%20Ekle-1d9a4a.svg)](sileo://source/https://efecore.github.io/callrelay)
 
 [English Documentation (CallRelay)](README.md) · [Web Rehberi (TR)](https://efecore.github.io/callrelay/?lang=tr) · [Web Guide (EN)](https://efecore.github.io/callrelay/?lang=en) · [Forum Tanıtım Metinleri](docs/FORUM_POSTS.md)
@@ -21,7 +21,7 @@
 2. **Sileo / Zebra Kaynağından Kur (Otomatik Güncellemeli!):**
    - **Sileo** veya **Zebra** → **Kaynaklar → `+`** kısmına şunu ekle: `https://efecore.github.io/callrelay` *(veya [web rehberinde](https://efecore.github.io/callrelay/?lang=tr) **Sileo'ya Ekle**'ye bas)*.
    - **CallRelay** paketini kur → **Restart SpringBoard**. *(Yeni güncellemeler direkt Sileo'ya düşer!)*
-   - *(Manuel alternatif: [GitHub Releases](https://github.com/efecore/callrelay/releases/latest) üzerinden `CallRelay_1.1.1_iphoneos-arm.deb` indir.)*
+   - *(Manuel alternatif: [GitHub Releases](https://github.com/efecore/callrelay/releases/latest) üzerinden `CallRelay_1.1.2_iphoneos-arm.deb` indir.)*
 3. **Kurulum Sihirbazı'nı aç:**
    - Eski iPhone'da **Ayarlar → CallRelay** *(Türkçe başlık: **AramaBildir**)* → **Kurulum Sihirbazi (QR & Test)**.
    - **128-bit Rastgele Topic Olustur** → **Ileri**. Ekranda düz metin QR kod (`callrelay-...`) ve **Paylas / AirDrop** butonu çıkacak.
@@ -30,7 +30,7 @@
    - Yeni telefonundaki **ntfy** uygulamasında **`+`** → topic adını yapıştır → **Subscribe**.
    - Eski iPhone'da **Test Bildirimi Gonder** butonuna bas — bildirim düştüyse bitti!
 
-> **Güç tuşun bozuk mu?** Kurulumla birlikte ana ekrana hilal simgeli **Deep Sleep** ikonu eklenir. Dokununca Uçak Modu + Düşük Güç Modu açılır, Wi-Fi/BT/AramaBildir/Erişim Noktası kapanır, ekran kilitlenir ve uygulama kapanır (**0 KB RAM**). Tekrar dokununca Normal Mod'a döner.
+> **Güç tuşun bozuk mu?** Ana ekrana 0 KB RAM harcayan 2 ikon eklenir: **Lock Screen** (kilit simgesi — hiçbir ayarı değiştirmeden ekranı anında kilitler) ve **Deep Sleep** (hilal simgesi — Uçak Modu + Düşük Güç Modu açar, Wi-Fi/BT/AramaBildir/Erişim Noktasını kapatır, ekranı kilitler ve kapanır). Tekrar dokununca Normal Mod'a döner.
 >
 > **Kişisel Erişim Noktası kopuyor mu?** **Ayarlar → AramaBildir → Kisisel Erisim Noktasi** panelinden **Erisim Noktasini Acik Tut** anahtarını açabilirsin (varsayılan kapalıdır). Doğrulanmış `misctl` mantığıyla (`mis != 0` iken 45 sn'de bir `walltime` + `disc = 1`) iOS 12'nin 90 saniyelik kapanma sayacını sıfırlar; elle kapattığında zorla açmaz ve Derin Uyku'da otomatik durur.
 
@@ -74,7 +74,7 @@ chmod +x scripts/build.sh
 ./scripts/build.sh
 ```
 
-Çıktı: `dist/CallRelay_1.1.1_iphoneos-arm.deb`, `.sha256` ve `docs/` altında güncel Sileo/Zebra repo dosyaları (`-Oz -Wall -Werror`, sabit iOS 12.4 SDK, GNU tar `0:0`, `ar -rcS`).
+Çıktı: `dist/CallRelay_1.1.2_iphoneos-arm.deb`, `.sha256` ve `docs/` altında güncel Sileo/Zebra repo dosyaları (`-Oz -Wall -Werror`, sabit iOS 12.4 SDK, GNU tar `0:0`, `ar -rcS`).
 
 ## Sorun Giderme
 

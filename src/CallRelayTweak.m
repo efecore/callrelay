@@ -10,10 +10,11 @@ static NSString *const kPrefsPath  = @"/var/mobile/Library/Preferences/com.callr
 static NSString *const kStatusPath = @"/var/mobile/Library/Preferences/com.callrelay.tweak.status.plist";
 static NSString *const kLogPath    = @"/var/mobile/Library/Preferences/com.callrelay.tweak.log";
 static NSString *const kTopicPath  = @"/var/mobile/Library/Preferences/com.callrelay.topic.txt";
-static NSString *const kVersion    = @"1.1.1";
+static NSString *const kVersion    = @"1.1.2";
 
 static NSMutableSet *gSentCalls = nil;
 static NSObject *gSentLock = nil;
+static NSObject *gPrefsLock = nil;
 static uint64_t gPurgeGen = 0;
 static dispatch_queue_t gStatusQueue = nil;
 static dispatch_queue_t gHotspotQueue = nil;
@@ -77,14 +78,52 @@ static void appendLog(NSString *fmt, ...) {
 
 static NSString *safeString(id obj) {
     if (obj && [obj isKindOfClass:[NSString class]]) {
-        NSString *s = [(NSString *)obj stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+        NSString *s = [(NSString *)obj stringByReplacingOccurrencesOfString:@"\r" withString:@" "];
+        s = [s stringByReplacingOccurrencesOfString:@"\n" withString:@" "];
+        s = [s stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
         if (s.length > 0) return s;
     }
     return nil;
 }
 
+static NSString *encodeHTTPHeaderValue(NSString *val) {
+    if (!val.length) return @"";
+    BOOL asciiOnly = YES;
+    for (NSUInteger i = 0; i < val.length; i++) {
+        unichar c = [val characterAtIndex:i];
+        if (c < 0x20 || c > 0x7E) {
+            asciiOnly = NO;
+            break;
+        }
+    }
+    if (asciiOnly) return val;
+    NSData *utf8 = [val dataUsingEncoding:NSUTF8StringEncoding];
+    NSString *b64 = [utf8 base64EncodedStringWithOptions:0];
+    return [NSString stringWithFormat:@"=?UTF-8?B?%@?=", b64];
+}
+
+static NSString *copyDeviceName(void) {
+    NSString *copy = nil;
+    if (gPrefsLock) {
+        @synchronized(gPrefsLock) {
+            copy = [gDeviceName copy];
+        }
+    }
+    return copy;
+}
+
+static NSString *copyBearerToken(void) {
+    NSString *copy = nil;
+    if (gPrefsLock) {
+        @synchronized(gPrefsLock) {
+            copy = [gBearerToken copy];
+        }
+    }
+    return copy;
+}
+
 static NSString *resolveDeviceName(void) {
-    NSString *custom = gDeviceName;
+    NSString *custom = copyDeviceName();
     if (custom.length > 0) return custom;
 
     Class devCls = NSClassFromString(@"UIDevice");
@@ -158,8 +197,17 @@ static void reloadPrefs(void) {
     gDebugLog = dbg ? [dbg boolValue] : NO;
     gKeepHotspot = kh ? [kh boolValue] : NO;
     gDeepSleep = ds ? [ds boolValue] : NO;
-    gDeviceName = safeString(prefs[@"deviceName"]);
-    gBearerToken = safeString(prefs[@"ntfyToken"]);
+    NSString *newDevName = safeString(prefs[@"deviceName"]);
+    NSString *newToken = safeString(prefs[@"ntfyToken"]);
+    if (gPrefsLock) {
+        @synchronized(gPrefsLock) {
+            gDeviceName = newDevName;
+            gBearerToken = newToken;
+        }
+    } else {
+        gDeviceName = newDevName;
+        gBearerToken = newToken;
+    }
     if (prevDebug && !gDebugLog) {
         purgeRuntimeAndDiskData();
     }
@@ -292,10 +340,10 @@ static void sendNotification(NSString *title, NSString *body, NSDate *callTime, 
             req.HTTPMethod = @"POST";
             req.timeoutInterval = 8.0;
             req.networkServiceType = NSURLNetworkServiceTypeResponsiveData;
-            [req setValue:title forHTTPHeaderField:@"Title"];
+            [req setValue:encodeHTTPHeaderValue(title) forHTTPHeaderField:@"Title"];
             [req setValue:@"urgent" forHTTPHeaderField:@"Priority"];
             [req setValue:@"text/plain; charset=utf-8" forHTTPHeaderField:@"Content-Type"];
-            NSString *tok = gBearerToken;
+            NSString *tok = copyBearerToken();
             if (tok.length > 0) {
                 [req setValue:[NSString stringWithFormat:@"Bearer %@", tok] forHTTPHeaderField:@"Authorization"];
             }
@@ -454,44 +502,55 @@ typedef void *(*CRWiFiCreateFn)(CFAllocatorRef, int);
 typedef int   (*CRWiFiGetIntFn)(void *);
 typedef void  (*CRWiFiSetIntFn)(void *, int);
 
-static void *crMobileWiFiHandle(void) {
-    static void *sHandle = NULL;
+static CRWiFiCreateFn  sWiFiCreate  = NULL;
+static CRWiFiGetIntFn  sWiFiGetMIS  = NULL;
+static CRWiFiGetIntFn  sWiFiGetDisc = NULL;
+static CRWiFiSetIntFn  sWiFiSetDisc = NULL;
+
+static BOOL initMobileWiFi(void) {
+    static BOOL sReady = NO;
     static dispatch_once_t once;
     dispatch_once(&once, ^{
-        sHandle = dlopen("/System/Library/PrivateFrameworks/MobileWiFi.framework/MobileWiFi", RTLD_LAZY);
+        void *h = dlopen("/System/Library/PrivateFrameworks/MobileWiFi.framework/MobileWiFi", RTLD_LAZY);
+        if (h) {
+            sWiFiCreate  = (CRWiFiCreateFn)dlsym(h, "WiFiManagerClientCreate");
+            sWiFiGetMIS  = (CRWiFiGetIntFn)dlsym(h, "WiFiManagerClientGetMISState");
+            sWiFiGetDisc = (CRWiFiGetIntFn)dlsym(h, "WiFiManagerClientGetMISDiscoveryState");
+            sWiFiSetDisc = (CRWiFiSetIntFn)dlsym(h, "WiFiManagerClientSetMISDiscoveryState");
+            sReady = (sWiFiCreate && sWiFiGetMIS && sWiFiSetDisc);
+        }
     });
-    return sHandle;
+    return sReady;
 }
 
 static void assertHotspotKeepAlive(BOOL updateUI) {
-    void *mw = crMobileWiFiHandle();
-    if (!mw) {
-        appendLog(@"ERR HOTSPOT MobileWiFi dlopen failed");
-        return;
-    }
-    CRWiFiCreateFn fnCreate   = (CRWiFiCreateFn)dlsym(mw, "WiFiManagerClientCreate");
-    CRWiFiGetIntFn fnGetMIS   = (CRWiFiGetIntFn)dlsym(mw, "WiFiManagerClientGetMISState");
-    CRWiFiGetIntFn fnGetDisc  = (CRWiFiGetIntFn)dlsym(mw, "WiFiManagerClientGetMISDiscoveryState");
-    CRWiFiSetIntFn fnSetDisc  = (CRWiFiSetIntFn)dlsym(mw, "WiFiManagerClientSetMISDiscoveryState");
-    if (!fnCreate || !fnGetMIS || !fnSetDisc) {
-        appendLog(@"ERR HOTSPOT MobileWiFi symbols missing");
+    if (!initMobileWiFi()) {
+        appendLog(@"ERR HOTSPOT MobileWiFi unavailable");
+        if (updateUI || gLastHotspotMIS != -1) {
+            gLastHotspotMIS = -1;
+            updateStatus(@{ @"hotspotMIS": @(-1), @"hotspotDisc": @(-1) });
+        }
         return;
     }
 
-    void *mgr = fnCreate(NULL, 0);
+    void *mgr = sWiFiCreate(NULL, 0);
     if (!mgr) {
         appendLog(@"ERR HOTSPOT WiFiManagerClientCreate failed");
+        if (updateUI || gLastHotspotMIS != -1) {
+            gLastHotspotMIS = -1;
+            updateStatus(@{ @"hotspotMIS": @(-1), @"hotspotDisc": @(-1) });
+        }
         return;
     }
 
-    int mis = fnGetMIS(mgr);
-    int disc = fnGetDisc ? fnGetDisc(mgr) : -1;
+    int mis = sWiFiGetMIS(mgr);
+    int disc = sWiFiGetDisc ? sWiFiGetDisc(mgr) : -1;
     int newDisc = disc;
 
     // Proven misctl rule: only re-arm discovery when Personal Hotspot is already ON (mis != 0).
     if (mis != 0) {
-        fnSetDisc(mgr, 1);
-        newDisc = fnGetDisc ? fnGetDisc(mgr) : 1;
+        sWiFiSetDisc(mgr, 1);
+        newDisc = sWiFiGetDisc ? sWiFiGetDisc(mgr) : 1;
         appendLog(@"HOTSPOT mis=%d disc=%d -> re-armed (%d)", mis, disc, newDisc);
     } else {
         appendLog(@"HOTSPOT mis=0 disc=%d -> left off", disc);
@@ -508,15 +567,10 @@ static void assertHotspotKeepAlive(BOOL updateUI) {
 }
 
 static void disableHotspotDiscovery(void) {
-    void *mw = crMobileWiFiHandle();
-    if (!mw) return;
-    CRWiFiCreateFn fnCreate  = (CRWiFiCreateFn)dlsym(mw, "WiFiManagerClientCreate");
-    CRWiFiSetIntFn fnSetDisc = (CRWiFiSetIntFn)dlsym(mw, "WiFiManagerClientSetMISDiscoveryState");
-    if (!fnCreate || !fnSetDisc) return;
-
-    void *mgr = fnCreate(NULL, 0);
+    if (!initMobileWiFi()) return;
+    void *mgr = sWiFiCreate(NULL, 0);
     if (!mgr) return;
-    fnSetDisc(mgr, 0);
+    sWiFiSetDisc(mgr, 0);
     CFRelease(mgr);
     gLastHotspotMIS = -2;
     appendLog(@"HOTSPOT discovery -> off (deepSleep)");
@@ -561,6 +615,7 @@ static void syncHotspotTimer(double initialDelay) {
         } else if (gHotspotTimer) {
             dispatch_source_cancel(gHotspotTimer);
             gHotspotTimer = nil;
+            gLastHotspotMIS = -2;
             appendLog(@"HOTSPOT timer stopped");
         }
     });
@@ -718,6 +773,7 @@ static void callRelayInit(void) {
     dispatch_async(dispatch_get_main_queue(), ^{
         @autoreleasepool {
             gSentLock = [NSObject new];
+            gPrefsLock = [NSObject new];
             gStatusQueue = dispatch_queue_create("com.callrelay.tweak.status", DISPATCH_QUEUE_SERIAL);
             gHotspotQueue = dispatch_queue_create("com.callrelay.tweak.hotspot", DISPATCH_QUEUE_SERIAL);
             gLoadedAt = [NSDate date];

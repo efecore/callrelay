@@ -8,7 +8,8 @@ DIST="$ROOT/dist"
 PKG="$BUILD/pkg"
 DEB="$BUILD/deb"
 APP="$PKG/Applications/CallRelaySleep.app"
-VERSION="${VERSION:-1.1.1}"
+LOCK_APP="$PKG/Applications/CallRelayLock.app"
+VERSION="${VERSION:-1.1.2}"
 DEB_NAME="CallRelay_${VERSION}_iphoneos-arm.deb"
 
 SDK_URL="https://github.com/theos/sdks/releases/download/master-146e41f/iPhoneOS12.4.sdk.tar.xz"
@@ -31,6 +32,7 @@ mkdir -p "$PKG/Library/MobileSubstrate/DynamicLibraries"
 mkdir -p "$PKG/Library/PreferenceBundles/CallRelayPrefs.bundle"
 mkdir -p "$PKG/Library/PreferenceLoader/Preferences"
 mkdir -p "$APP"
+mkdir -p "$LOCK_APP"
 mkdir -p "$DEB/DEBIAN"
 mkdir -p "$DIST"
 
@@ -54,9 +56,16 @@ clang -target arm64-apple-ios12.0 -isysroot "$SDK" \
   -o "$APP/CallRelaySleep" \
   "$ROOT/src/CallRelaySleep.m"
 
+clang -target arm64-apple-ios12.0 -isysroot "$SDK" \
+  -fobjc-arc -Oz -Wall -Werror \
+  -framework Foundation -framework UIKit \
+  -o "$LOCK_APP/CallRelayLock" \
+  "$ROOT/src/CallRelayLock.m"
+
 codesign -f -s - "$PKG/Library/MobileSubstrate/DynamicLibraries/CallRelay.dylib"
 codesign -f -s - "$PKG/Library/PreferenceBundles/CallRelayPrefs.bundle/CallRelayPrefs"
 codesign -f -s - "$APP/CallRelaySleep"
+codesign -f -s - "$LOCK_APP/CallRelayLock"
 
 # Generate 120x120 PNG icon (midnight blue + crisp crescent moon)
 python3 - "$APP/Icon@2x.png" << 'PYEOF'
@@ -78,6 +87,59 @@ for y in range(H):
                 px = x + sx
                 py = y + sy
                 if math.hypot(px - cx, py - cy) <= r_out and math.hypot(px - ix, py - iy) >= r_in:
+                    cov += 0.25
+        r = int(round(bg[0] * (1.0 - cov) + fg[0] * cov))
+        g = int(round(bg[1] * (1.0 - cov) + fg[1] * cov))
+        b = int(round(bg[2] * (1.0 - cov) + fg[2] * cov))
+        row.extend((r, g, b, 255))
+    rows.append(bytes(row))
+
+def chunk(tag, data):
+    return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
+
+ihdr = struct.pack(">IIBBBBB", W, H, 8, 6, 0, 0, 0)
+idat = zlib.compress(b"".join(rows), 9)
+png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", idat) + chunk(b"IEND", b"")
+with open(sys.argv[1], "wb") as f:
+    f.write(png)
+PYEOF
+
+# Generate 120x120 PNG padlock icon for CallRelayLock.app
+python3 - "$LOCK_APP/Icon@2x.png" << 'PYEOF'
+import math, struct, sys, zlib
+
+W = H = 120
+bg = (28, 28, 30)
+fg = (235, 238, 245)
+
+def in_rounded_rect(px, py, x0, y0, x1, y1, r):
+    cx = min(max(px, x0 + r), x1 - r)
+    cy = min(max(py, y0 + r), y1 - r)
+    return math.hypot(px - cx, py - cy) <= r
+
+def in_lock(px, py):
+    # Lock body
+    if in_rounded_rect(px, py, 33, 52, 87, 94, 8):
+        # Keyhole cutout
+        if math.hypot(px - 60, py - 69) <= 5.5 or (57.2 <= px <= 62.8 and 69 <= py <= 82):
+            return False
+        return True
+    # Shackle arc + legs
+    d = math.hypot(px - 60, py - 46)
+    if py <= 46 and 12.5 <= d <= 20.5:
+        return True
+    if 46 <= py <= 56 and (39.5 <= px <= 47.5 or 72.5 <= px <= 80.5):
+        return True
+    return False
+
+rows = []
+for y in range(H):
+    row = bytearray([0])
+    for x in range(W):
+        cov = 0.0
+        for sy in (0.25, 0.75):
+            for sx in (0.25, 0.75):
+                if in_lock(x + sx, y + sy):
                     cov += 0.25
         r = int(round(bg[0] * (1.0 - cov) + fg[0] * cov))
         g = int(round(bg[1] * (1.0 - cov) + fg[1] * cov))
@@ -200,10 +262,56 @@ cat << EOF > "$APP/Info.plist"
 </plist>
 EOF
 
+cat << EOF > "$LOCK_APP/Info.plist"
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleDevelopmentRegion</key>
+  <string>en</string>
+  <key>CFBundleDisplayName</key>
+  <string>Lock Screen</string>
+  <key>CFBundleExecutable</key>
+  <string>CallRelayLock</string>
+  <key>CFBundleIconFiles</key>
+  <array>
+    <string>Icon@2x.png</string>
+  </array>
+  <key>CFBundleIdentifier</key>
+  <string>com.callrelay.lock</string>
+  <key>CFBundleInfoDictionaryVersion</key>
+  <string>6.0</string>
+  <key>CFBundleName</key>
+  <string>Lock Screen</string>
+  <key>CFBundlePackageType</key>
+  <string>APPL</string>
+  <key>CFBundleShortVersionString</key>
+  <string>${VERSION}</string>
+  <key>CFBundleVersion</key>
+  <string>${VERSION}</string>
+  <key>LSRequiresIPhoneOS</key>
+  <true/>
+  <key>MinimumOSVersion</key>
+  <string>12.0</string>
+  <key>UIApplicationExitsOnSuspend</key>
+  <true/>
+  <key>UIDeviceFamily</key>
+  <array>
+    <integer>1</integer>
+    <integer>2</integer>
+  </array>
+</dict>
+</plist>
+EOF
+
 cat << 'EOF' > "$DEB/DEBIAN/postinst"
 #!/bin/sh
 if [ -x /usr/bin/uicache ]; then
-  /usr/bin/uicache -p /Applications/CallRelaySleep.app 2>/dev/null || true
+  if ! /usr/bin/uicache -p /Applications/CallRelaySleep.app 2>/dev/null; then
+    /usr/bin/uicache 2>/dev/null || true
+  else
+    /usr/bin/uicache -p /Applications/CallRelayLock.app 2>/dev/null || /usr/bin/uicache 2>/dev/null || true
+  fi
 fi
 exit 0
 EOF
@@ -212,7 +320,11 @@ cat << 'EOF' > "$DEB/DEBIAN/postrm"
 #!/bin/sh
 if [ "$1" = "remove" ] || [ "$1" = "purge" ]; then
   if [ -x /usr/bin/uicache ]; then
-    /usr/bin/uicache -u /Applications/CallRelaySleep.app 2>/dev/null || true
+    if ! /usr/bin/uicache -u /Applications/CallRelaySleep.app 2>/dev/null; then
+      /usr/bin/uicache 2>/dev/null || true
+    else
+      /usr/bin/uicache -u /Applications/CallRelayLock.app 2>/dev/null || /usr/bin/uicache 2>/dev/null || true
+    fi
   fi
 fi
 exit 0
@@ -234,10 +346,12 @@ find "$PKG" -type d -exec chmod 755 {} +
 chmod 755 "$PKG/Library/MobileSubstrate/DynamicLibraries/CallRelay.dylib"
 chmod 755 "$PKG/Library/PreferenceBundles/CallRelayPrefs.bundle/CallRelayPrefs"
 chmod 755 "$APP/CallRelaySleep"
+chmod 755 "$LOCK_APP/CallRelayLock"
 chmod 644 "$PKG/Library/MobileSubstrate/DynamicLibraries/CallRelay.plist"
 chmod 644 "$PKG/Library/PreferenceBundles/CallRelayPrefs.bundle/Info.plist"
 chmod 644 "$PKG/Library/PreferenceLoader/Preferences/CallRelay.plist"
 chmod 644 "$APP/Info.plist" "$APP/Icon@2x.png"
+chmod 644 "$LOCK_APP/Info.plist" "$LOCK_APP/Icon@2x.png"
 chmod 644 "$DEB/DEBIAN/control"
 chmod 755 "$DEB/DEBIAN/postinst" "$DEB/DEBIAN/postrm"
 

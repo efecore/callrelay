@@ -1,16 +1,16 @@
 Package: com.callrelay.tweak
 Name: CallRelay
-Version: 1.1.1
+Version: 1.1.2
 Architecture: iphoneos-arm
 Depends: mobilesubstrate | com.ex.substitute | org.coolstar.libhooker, preferenceloader
 Description: Ultra-light iOS 12 incoming call relay to ntfy (CallRelay / AramaBildir) with Apple-HIG setup wizard, Zero-RAM/Zero-NAND design, and Deep Sleep toggle
 Maintainer: CallRelay Contributors
 Author: CallRelay Contributors
 Section: Tweaks
-Filename: debs/CallRelay_1.1.1_iphoneos-arm.deb
-Size: 65532
-MD5sum: 36c733bf824517d8a8288280eafa983e
-SHA256: d721920533a5e7ee43f1c00115d0a780b63c4c29fd4d98099ed9da7d7ce9d35c
+Filename: debs/CallRelay_1.1.2_iphoneos-arm.deb
+Size: 75452
+MD5sum: 803755ef36cb810b468af7d4b86626fa
+SHA256: 39fd24bcc12d308a682e48777c4a56505ece895a13f2efd3f4c1bf98fed7100f
 Depiction: https://efecore.github.io/callrelay/
 Icon: https://efecore.github.io/callrelay/CydiaIcon.png
 

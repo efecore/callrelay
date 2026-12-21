@@ -2,6 +2,20 @@
 
 All notable changes to CallRelay / AramaBildir will be documented in this file.
 
+## [1.1.2] - 2026-12-22
+
+### Added
+- **1-Tap Lock Screen Home Screen App (`/Applications/CallRelayLock.app`):** Minimal padlock icon that locks the screen instantly via `SpringBoard` (no power button needed) and exits with `exit(0)` (`UIApplicationExitsOnSuspend = true`, 0 KB idle RAM).
+
+### Fixed (Independent Security & Code Audit)
+- **ARC Data Race:** Guarded `gDeviceName` and `gBearerToken` reads/writes with `gPrefsLock` (`@synchronized`) to prevent concurrent `objc_storeStrong`/`objc_retain` crashes in `SpringBoard`.
+- **Retain Cycles (5 alert handlers):** Captured `__weak` `UIAlertController` and `self` references in all alert action blocks so Settings controllers deallocate properly.
+- **Non-ASCII HTTP `Title` & Header Safety:** Stripped embedded `\r`/`\n` in `safeString()` and RFC 2047 UTF-8 Base64-encoded non-ASCII `Title` headers (fixes curly apostrophes `’` and Turkish characters).
+- **Observer Lifecycle:** Moved `CFNotificationCenter` observers from `viewDidLoad`/`dealloc` to `viewWillAppear:`/`viewWillDisappear:`.
+- **Hotspot Keep-Alive Polish:** Cached `MobileWiFi` `dlsym` pointers once via `dispatch_once`, reported `Unavailable` (`-1`) instead of getting stuck on `Checking...`, and reset `gLastHotspotMIS` when stopping the timer.
+- **Deep Sleep Toggle Sync:** Enabling CallRelay from Settings while in Deep Sleep now properly posts `normalmode` to restore Airplane Mode, Wi-Fi, and Low Power Mode.
+- **Setup Wizard & Packaging:** Tracked `currentCard` explicitly to prevent orphaned cards on rapid taps, unified clipboard copy format (`crTopicShareValue`), and added legacy `uicache` fallback in `postinst`/`postrm`.
+
 ## [1.1.1] - 2026-12-22
 
 ### Fixed

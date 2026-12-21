@@ -225,10 +225,12 @@ static UIColor *crSecondaryText(void) {
 @property (nonatomic, assign) NSInteger step;
 @property (nonatomic, strong) UILabel *stepBadge;
 @property (nonatomic, strong) UIView *contentContainer;
+@property (nonatomic, weak) UIView *currentCard;
 @property (nonatomic, strong) UIButton *backButton;
 @property (nonatomic, strong) UIButton *nextButton;
 @property (nonatomic, strong) UILabel *testResultLabel;
 @property (nonatomic, assign) BOOL waitingForTest;
+@property (nonatomic, assign) BOOL observerRegistered;
 @property (nonatomic, copy) void (^onDismiss)(void);
 - (void)refreshTestResult;
 @end
@@ -248,13 +250,6 @@ static void onSetupStatusUpdated(CFNotificationCenterRef center, void *observer,
     [super viewDidLoad];
     self.view.backgroundColor = crSurfaceBg();
     self.step = 0;
-
-    CFNotificationCenterAddObserver(CFNotificationCenterGetDarwinNotifyCenter(),
-                                    (__bridge const void *)self,
-                                    onSetupStatusUpdated,
-                                    CFSTR("com.callrelay.tweak.statusupdated"),
-                                    NULL,
-                                    CFNotificationSuspensionBehaviorDeliverImmediately);
 
     // Translucent top header bar (iOS 12 safe UIBlurEffectStyleLight)
     UIVisualEffectView *header = [[UIVisualEffectView alloc] initWithEffect:[UIBlurEffect effectWithStyle:UIBlurEffectStyleLight]];
@@ -362,11 +357,37 @@ static void onSetupStatusUpdated(CFNotificationCenterRef center, void *observer,
     [self renderStep:0 direction:0];
 }
 
+- (void)viewWillAppear:(BOOL)animated {
+    [super viewWillAppear:animated];
+    if (!self.observerRegistered) {
+        self.observerRegistered = YES;
+        CFNotificationCenterAddObserver(CFNotificationCenterGetDarwinNotifyCenter(),
+                                        (__bridge const void *)self,
+                                        onSetupStatusUpdated,
+                                        CFSTR("com.callrelay.tweak.statusupdated"),
+                                        NULL,
+                                        CFNotificationSuspensionBehaviorDeliverImmediately);
+    }
+}
+
+- (void)viewWillDisappear:(BOOL)animated {
+    [super viewWillDisappear:animated];
+    if (self.observerRegistered) {
+        self.observerRegistered = NO;
+        CFNotificationCenterRemoveObserver(CFNotificationCenterGetDarwinNotifyCenter(),
+                                           (__bridge const void *)self,
+                                           CFSTR("com.callrelay.tweak.statusupdated"),
+                                           NULL);
+    }
+}
+
 - (void)dealloc {
-    CFNotificationCenterRemoveObserver(CFNotificationCenterGetDarwinNotifyCenter(),
-                                       (__bridge const void *)self,
-                                       CFSTR("com.callrelay.tweak.statusupdated"),
-                                       NULL);
+    if (self.observerRegistered) {
+        CFNotificationCenterRemoveObserver(CFNotificationCenterGetDarwinNotifyCenter(),
+                                           (__bridge const void *)self,
+                                           CFSTR("com.callrelay.tweak.statusupdated"),
+                                           NULL);
+    }
 }
 
 - (UIButton *)makePrimaryButton:(NSString *)title color:(UIColor *)color {
@@ -550,8 +571,12 @@ static void onSetupStatusUpdated(CFNotificationCenterRef center, void *observer,
     [self.nextButton setTitle:(newStep == 2 ? CRLoc(@"Done", @"Bitti") : CRLoc(@"Continue", @"Ileri"))
                      forState:UIControlStateNormal];
 
-    UIView *oldCard = self.contentContainer.subviews.firstObject;
+    UIView *oldCard = self.currentCard;
+    for (UIView *sub in self.contentContainer.subviews) {
+        if (sub != oldCard) [sub removeFromSuperview];
+    }
     UIView *newCard = [self buildCardForStep:newStep];
+    self.currentCard = newCard;
     [self.contentContainer addSubview:newCard];
 
     [NSLayoutConstraint activateConstraints:@[
@@ -596,7 +621,7 @@ static void onSetupStatusUpdated(CFNotificationCenterRef center, void *observer,
 - (void)generateTopicTapped {
     NSString *url = crGenerateRandomTopicURL();
     if (crSaveTopicURL(url)) {
-        [UIPasteboard generalPasteboard].string = url;
+        [UIPasteboard generalPasteboard].string = crTopicShareValue(url) ?: url;
         [[UINotificationFeedbackGenerator new] notificationOccurred:UINotificationFeedbackTypeSuccess];
         [self renderStep:0 direction:0];
     } else {
@@ -614,11 +639,14 @@ static void onSetupStatusUpdated(CFNotificationCenterRef center, void *observer,
         tf.autocapitalizationType = UITextAutocapitalizationTypeNone;
         tf.autocorrectionType = UITextAutocorrectionTypeNo;
     }];
+    __weak UIAlertController *weakInput = input;
+    __weak typeof(self) weakSelf = self;
     [input addAction:[UIAlertAction actionWithTitle:CRLoc(@"Cancel", @"Iptal") style:UIAlertActionStyleCancel handler:nil]];
     [input addAction:[UIAlertAction actionWithTitle:CRLoc(@"Save", @"Kaydet") style:UIAlertActionStyleDefault handler:^(UIAlertAction *a) {
-        if (crSaveTopicURL(input.textFields.firstObject.text ?: @"")) {
+        NSString *val = weakInput.textFields.firstObject.text ?: @"";
+        if (crSaveTopicURL(val)) {
             [[UINotificationFeedbackGenerator new] notificationOccurred:UINotificationFeedbackTypeSuccess];
-            [self renderStep:0 direction:0];
+            [weakSelf renderStep:0 direction:0];
         } else {
             [[UINotificationFeedbackGenerator new] notificationOccurred:UINotificationFeedbackTypeError];
         }
@@ -636,9 +664,10 @@ static void onSetupStatusUpdated(CFNotificationCenterRef center, void *observer,
         tf.autocorrectionType = UITextAutocorrectionTypeNo;
         tf.secureTextEntry = YES;
     }];
+    __weak UIAlertController *weakInput = input;
     [input addAction:[UIAlertAction actionWithTitle:CRLoc(@"Cancel", @"Iptal") style:UIAlertActionStyleCancel handler:nil]];
     [input addAction:[UIAlertAction actionWithTitle:CRLoc(@"Save", @"Kaydet") style:UIAlertActionStyleDefault handler:^(UIAlertAction *a) {
-        NSString *val = [input.textFields.firstObject.text ?: @"" stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+        NSString *val = [weakInput.textFields.firstObject.text ?: @"" stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
         NSMutableDictionary *prefs = [crLoadPrefs() mutableCopy];
         if (val.length > 0) {
             prefs[@"ntfyToken"] = val;
@@ -749,6 +778,7 @@ static void onSetupStatusUpdated(CFNotificationCenterRef center, void *observer,
 #pragma mark - Settings Root Controller
 
 @interface CallRelayPrefsController : PSListController
+@property (nonatomic, assign) BOOL observerRegistered;
 @end
 
 static void onStatusUpdated(CFNotificationCenterRef center, void *observer, CFStringRef name, const void *object, CFDictionaryRef userInfo) {
@@ -765,24 +795,40 @@ static void onStatusUpdated(CFNotificationCenterRef center, void *observer, CFSt
 - (void)viewDidLoad {
     [super viewDidLoad];
     self.title = CRLoc(@"CallRelay", @"AramaBildir");
-    CFNotificationCenterAddObserver(CFNotificationCenterGetDarwinNotifyCenter(),
-                                    (__bridge const void *)self,
-                                    onStatusUpdated,
-                                    CFSTR("com.callrelay.tweak.statusupdated"),
-                                    NULL,
-                                    CFNotificationSuspensionBehaviorDeliverImmediately);
-}
-
-- (void)dealloc {
-    CFNotificationCenterRemoveObserver(CFNotificationCenterGetDarwinNotifyCenter(),
-                                       (__bridge const void *)self,
-                                       CFSTR("com.callrelay.tweak.statusupdated"),
-                                       NULL);
 }
 
 - (void)viewWillAppear:(BOOL)animated {
     [super viewWillAppear:animated];
+    if (!self.observerRegistered) {
+        self.observerRegistered = YES;
+        CFNotificationCenterAddObserver(CFNotificationCenterGetDarwinNotifyCenter(),
+                                        (__bridge const void *)self,
+                                        onStatusUpdated,
+                                        CFSTR("com.callrelay.tweak.statusupdated"),
+                                        NULL,
+                                        CFNotificationSuspensionBehaviorDeliverImmediately);
+    }
     [self reloadSpecifiers];
+}
+
+- (void)viewWillDisappear:(BOOL)animated {
+    [super viewWillDisappear:animated];
+    if (self.observerRegistered) {
+        self.observerRegistered = NO;
+        CFNotificationCenterRemoveObserver(CFNotificationCenterGetDarwinNotifyCenter(),
+                                           (__bridge const void *)self,
+                                           CFSTR("com.callrelay.tweak.statusupdated"),
+                                           NULL);
+    }
+}
+
+- (void)dealloc {
+    if (self.observerRegistered) {
+        CFNotificationCenterRemoveObserver(CFNotificationCenterGetDarwinNotifyCenter(),
+                                           (__bridge const void *)self,
+                                           CFSTR("com.callrelay.tweak.statusupdated"),
+                                           NULL);
+    }
 }
 
 - (NSDictionary *)statusDict {
@@ -816,6 +862,14 @@ static void onStatusUpdated(CFNotificationCenterRef center, void *observer, CFSt
 - (void)setEnabled:(id)value specifier:(PSSpecifier *)spec {
     BOOL on = [value boolValue];
     NSMutableDictionary *prefs = [crLoadPrefs() mutableCopy];
+    BOOL wasDeepSleep = [prefs[@"deepSleep"] boolValue];
+    if (on && wasDeepSleep && crIsDaemonLive([self statusDict])) {
+        CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(),
+                                             CFSTR("com.callrelay.tweak.normalmode"),
+                                             NULL, NULL, true);
+        [self reloadSpecifiers];
+        return;
+    }
     prefs[@"enabled"] = @(on);
     if (on) {
         prefs[@"deepSleep"] = @NO;
@@ -870,6 +924,7 @@ static void onStatusUpdated(CFNotificationCenterRef center, void *observer, CFSt
     if (![prefs[@"keepHotspot"] boolValue]) return CRLoc(@"Off", @"Kapali");
     NSNumber *misNum = st[@"hotspotMIS"];
     if (![misNum isKindOfClass:[NSNumber class]]) return CRLoc(@"Active (Checking...)", @"Aktif (Kontrol ediliyor...)");
+    if (misNum.intValue < 0) return CRLoc(@"Unavailable", @"Desteklenmiyor");
     if (misNum.intValue != 0) return CRLoc(@"Broadcasting (45s)", @"Yayinda (45s)");
     return CRLoc(@"Off in iOS Settings", @"iOS Ayarlarindan Kapali");
 }
@@ -898,7 +953,7 @@ static void onStatusUpdated(CFNotificationCenterRef center, void *observer, CFSt
     if ([crLoadPrefs()[@"deepSleep"] boolValue]) return CRLoc(@"Deep Sleep", @"Derin Uyku");
     BOOL enabled = [[self getEnabled:nil] boolValue];
     if (!enabled) return CRLoc(@"Disabled", @"Kapali");
-    return [NSString stringWithFormat:CRLoc(@"Active (v%@)", @"Aktif (v%@)"), st[@"version"] ?: @"1.1.1"];
+    return [NSString stringWithFormat:CRLoc(@"Active (v%@)", @"Aktif (v%@)"), st[@"version"] ?: @"1.1.2"];
 }
 
 - (id)getLoadedAt:(PSSpecifier *)spec {
@@ -984,30 +1039,32 @@ static void onStatusUpdated(CFNotificationCenterRef center, void *observer, CFSt
     UIAlertController *sheet = [UIAlertController alertControllerWithTitle:CRLoc(@"ntfy Configuration", @"ntfy Yapilandirmasi")
                                                                    message:CRLoc(@"Manage your private HTTPS topic and optional Bearer token", @"Gizli HTTPS topic ve istege bagli Bearer token yonetimi")
                                                             preferredStyle:UIAlertControllerStyleActionSheet];
+    __weak typeof(self) weakSelf = self;
 
     [sheet addAction:[UIAlertAction actionWithTitle:CRLoc(@"Generate 128-bit Random Topic", @"Yeni 128-bit Rastgele Topic Olustur")
                                               style:UIAlertActionStyleDefault
                                             handler:^(UIAlertAction *action) {
         NSString *newURL = crGenerateRandomTopicURL();
         if (crSaveTopicURL(newURL)) {
-            [UIPasteboard generalPasteboard].string = newURL;
-            [self reloadSpecifiers];
-            [self showAlert:CRLoc(@"Topic Generated", @"Yeni Topic Olusturuldu")
-                    message:[NSString stringWithFormat:CRLoc(@"Copied to clipboard:\n\n%@", @"Panoya kopyalandi:\n\n%@"), newURL]];
+            NSString *shareVal = crTopicShareValue(newURL) ?: newURL;
+            [UIPasteboard generalPasteboard].string = shareVal;
+            [weakSelf reloadSpecifiers];
+            [weakSelf showAlert:CRLoc(@"Topic Generated", @"Yeni Topic Olusturuldu")
+                        message:[NSString stringWithFormat:CRLoc(@"Copied to clipboard:\n\n%@", @"Panoya kopyalandi:\n\n%@"), shareVal]];
         } else {
-            [self showAlert:CRLoc(@"Error", @"Hata") message:CRLoc(@"Failed to save topic file.", @"Topic dosyasi kaydedilemedi.")];
+            [weakSelf showAlert:CRLoc(@"Error", @"Hata") message:CRLoc(@"Failed to save topic file.", @"Topic dosyasi kaydedilemedi.")];
         }
     }]];
 
     [sheet addAction:[UIAlertAction actionWithTitle:CRLoc(@"Copy Current Topic", @"Mevcut Topic'i Kopyala")
                                               style:UIAlertActionStyleDefault
                                             handler:^(UIAlertAction *action) {
-        NSString *cur = crCurrentTopicURL();
-        if (cur) {
-            [UIPasteboard generalPasteboard].string = cur;
-            [self showAlert:CRLoc(@"Copied", @"Kopyalandi") message:cur];
+        NSString *shareVal = crTopicShareValue(crCurrentTopicURL());
+        if (shareVal.length > 0) {
+            [UIPasteboard generalPasteboard].string = shareVal;
+            [weakSelf showAlert:CRLoc(@"Copied", @"Kopyalandi") message:shareVal];
         } else {
-            [self showAlert:CRLoc(@"Missing Topic", @"Topic Eksik") message:CRLoc(@"No valid HTTPS topic URL is saved yet.", @"Kayitli gecerli bir HTTPS topic URL bulunamadi.")];
+            [weakSelf showAlert:CRLoc(@"Missing Topic", @"Topic Eksik") message:CRLoc(@"No valid HTTPS topic URL is saved yet.", @"Kayitli gecerli bir HTTPS topic URL bulunamadi.")];
         }
     }]];
 
@@ -1024,16 +1081,17 @@ static void onStatusUpdated(CFNotificationCenterRef center, void *observer, CFSt
             tf.autocorrectionType = UITextAutocorrectionTypeNo;
             tf.clearButtonMode = UITextFieldViewModeWhileEditing;
         }];
+        __weak UIAlertController *weakInput = input;
         [input addAction:[UIAlertAction actionWithTitle:CRLoc(@"Cancel", @"Iptal") style:UIAlertActionStyleCancel handler:nil]];
         [input addAction:[UIAlertAction actionWithTitle:CRLoc(@"Save", @"Kaydet") style:UIAlertActionStyleDefault handler:^(UIAlertAction *a) {
-            if (crSaveTopicURL(input.textFields.firstObject.text ?: @"")) {
-                [self reloadSpecifiers];
-                [self showAlert:CRLoc(@"Saved", @"Kaydedildi") message:CRLoc(@"Topic URL updated (chmod 600).", @"Topic URL guncellendi (chmod 600).")];
+            if (crSaveTopicURL(weakInput.textFields.firstObject.text ?: @"")) {
+                [weakSelf reloadSpecifiers];
+                [weakSelf showAlert:CRLoc(@"Saved", @"Kaydedildi") message:CRLoc(@"Topic URL updated (chmod 600).", @"Topic URL guncellendi (chmod 600).")];
             } else {
-                [self showAlert:CRLoc(@"Invalid URL", @"Gecersiz URL") message:CRLoc(@"Please enter a valid URL starting with https://.", @"Lutfen https:// ile baslayan gecerli bir URL girin.")];
+                [weakSelf showAlert:CRLoc(@"Invalid URL", @"Gecersiz URL") message:CRLoc(@"Please enter a valid URL starting with https://.", @"Lutfen https:// ile baslayan gecerli bir URL girin.")];
             }
         }]];
-        [self presentViewController:input animated:YES completion:nil];
+        [weakSelf presentViewController:input animated:YES completion:nil];
     }]];
 
     [sheet addAction:[UIAlertAction actionWithTitle:CRLoc(@"Set Bearer Token (Optional)", @"Bearer Token Ayarla (Istege Bagli)")
@@ -1049,9 +1107,10 @@ static void onStatusUpdated(CFNotificationCenterRef center, void *observer, CFSt
             tf.secureTextEntry = YES;
             tf.clearButtonMode = UITextFieldViewModeWhileEditing;
         }];
+        __weak UIAlertController *weakInput = input;
         [input addAction:[UIAlertAction actionWithTitle:CRLoc(@"Cancel", @"Iptal") style:UIAlertActionStyleCancel handler:nil]];
         [input addAction:[UIAlertAction actionWithTitle:CRLoc(@"Save", @"Kaydet") style:UIAlertActionStyleDefault handler:^(UIAlertAction *a) {
-            NSString *val = [input.textFields.firstObject.text ?: @"" stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+            NSString *val = [weakInput.textFields.firstObject.text ?: @"" stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
             NSMutableDictionary *prefs = [crLoadPrefs() mutableCopy];
             if (val.length > 0) {
                 prefs[@"ntfyToken"] = val;
@@ -1062,10 +1121,10 @@ static void onStatusUpdated(CFNotificationCenterRef center, void *observer, CFSt
             CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(),
                                                  CFSTR("com.callrelay.tweak.prefschanged"),
                                                  NULL, NULL, true);
-            [self showAlert:CRLoc(@"Saved", @"Kaydedildi")
-                    message:val.length > 0 ? CRLoc(@"Bearer token saved (chmod 600).", @"Bearer token kaydedildi (chmod 600).") : CRLoc(@"Bearer token cleared.", @"Bearer token temizlendi.")];
+            [weakSelf showAlert:CRLoc(@"Saved", @"Kaydedildi")
+                        message:val.length > 0 ? CRLoc(@"Bearer token saved (chmod 600).", @"Bearer token kaydedildi (chmod 600).") : CRLoc(@"Bearer token cleared.", @"Bearer token temizlendi.")];
         }]];
-        [self presentViewController:input animated:YES completion:nil];
+        [weakSelf presentViewController:input animated:YES completion:nil];
     }]];
 
     [sheet addAction:[UIAlertAction actionWithTitle:CRLoc(@"Cancel", @"Iptal") style:UIAlertActionStyleCancel handler:nil]];
@@ -1087,9 +1146,11 @@ static void onStatusUpdated(CFNotificationCenterRef center, void *observer, CFSt
         tf.placeholder = [UIDevice currentDevice].name ?: CRLoc(@"iOS Device", @"iOS Aygiti");
         tf.clearButtonMode = UITextFieldViewModeWhileEditing;
     }];
+    __weak UIAlertController *weakInput = input;
+    __weak typeof(self) weakSelf = self;
     [input addAction:[UIAlertAction actionWithTitle:CRLoc(@"Cancel", @"Iptal") style:UIAlertActionStyleCancel handler:nil]];
     [input addAction:[UIAlertAction actionWithTitle:CRLoc(@"Save", @"Kaydet") style:UIAlertActionStyleDefault handler:^(UIAlertAction *a) {
-        NSString *val = [input.textFields.firstObject.text ?: @"" stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+        NSString *val = [weakInput.textFields.firstObject.text ?: @"" stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
         NSMutableDictionary *prefs = [crLoadPrefs() mutableCopy];
         if (val.length > 0) {
             prefs[@"deviceName"] = val;
@@ -1100,7 +1161,7 @@ static void onStatusUpdated(CFNotificationCenterRef center, void *observer, CFSt
         CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(),
                                              CFSTR("com.callrelay.tweak.prefschanged"),
                                              NULL, NULL, true);
-        [self reloadSpecifiers];
+        [weakSelf reloadSpecifiers];
     }]];
     [self presentViewController:input animated:YES completion:nil];
 }

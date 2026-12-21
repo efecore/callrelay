@@ -7,10 +7,10 @@ Architectures: iphoneos-arm
 Components: main
 Description: CallRelay / AramaBildir official Sileo & Zebra repository
 MD5Sum:
- 876364bbb57f62fdfd5fe1211f3780bb 700 Packages
- 2036302d2628c107a2955e91320f6b36 472 Packages.gz
- 768d102b38a5ba0537dc77496d887fd6 535 Packages.bz2
+ 5fe25fb127195dc8ac53421983bb1003 700 Packages
+ 1a1c565924e2e9d200507730948fcbea 474 Packages.gz
+ c97cb0a0575de1c27956e30756759fde 523 Packages.bz2
 SHA256:
- 03c70bdd9638f57763ace3a4d1c451c303569d6103af124a798a10b1d3995211 700 Packages
- b503082955a6b357f9f8ce92c791eae6021628aa669c8d52cadf541d841bc91e 472 Packages.gz
- 11d4fd5e3e065825fc108e4aa0ac24cdc08e1357b1c250b6021f6e5697f9e2fd 535 Packages.bz2
+ 4b61765558f1eae17678d2099c1a80523187e79f6dce4f344f31be4ea07f8231 700 Packages
+ d5c9da76b5aa3a27f6d342c08642fae7fb98d09dc13114797ee9d037d028e4f1 474 Packages.gz
+ b7e9bfc20d930e7b490f954f010698c86d6efb521ed871aabd030bbf6bdc559d 523 Packages.bz2
